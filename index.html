@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muthana Alhawamdeh — Portfolio</title>
+<meta name="claude:search" content="Personal portfolio of Muthana Alhawamdeh, a computer engineer based in Stuttgart. A scrolling journey from Amman and the German Jordanian University to TH Köln and ETAS (Bosch Group), with projects, skills and contact details. Dark chalk-on-board look with hand-drawn sketches that draw themselves, colours that shift per chapter, and hidden easter eggs such as a terminal and a Jenga tower. Also a CV site or résumé page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one chalkboard that changes colour as the journey moves city to city.
+   Text on the left, a hand-drawn sketch that draws itself on the right. Single dark theme by choice. */
+:root{
+  color-scheme:dark;
+  --bg:#191c36;            /* board colour, interpolated per chapter by script */
+  --accent:#f4c95d;        /* chalk highlight, interpolated per chapter by script */
+  --ink:#f4efe4;           /* chalk white */
+  --muted:#cbc5b9;         /* secondary text */
+  --line:rgba(244,239,228,.17);
+  --card:rgba(244,239,228,.055);
+  --dark:#12131f;          /* text on accent */
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,"Courier New",monospace;
+  --font-hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 600px at 85% -10%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 70%),
+             radial-gradient(700px 500px at -10% 110%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,footer,.top{position:relative;z-index:1}
+a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.05}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:clamp(18px,4.5vw,44px)}
+.mono{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.02em}
+.hand{font-family:var(--font-hand)}
+.muted{color:var(--muted)}
+.ac{color:var(--accent)}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:54px}
+.brand{font-family:var(--font-display);font-weight:800;text-decoration:none;letter-spacing:-.01em}
+.brand span{color:var(--accent)}
+.top nav{display:flex;gap:clamp(10px,2vw,22px);flex-wrap:nowrap}
+.top nav a{font-family:var(--font-mono);font-size:.78rem;text-decoration:none;color:var(--muted);padding:6px 2px}
+.top nav a:hover,.top nav a[aria-current="true"]{color:var(--accent)}
+#bar{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0)}
+@media (max-width:640px){.top nav a.opt{display:none}}
+
+/* rail */
+.rail{position:fixed;left:26px;top:50%;height:min(46vh,380px);transform:translateY(-50%);z-index:5;display:none}
+@media (min-width:1280px){.rail{display:block}}
+.rail::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--line)}
+.rail ol{margin:0;padding:0;list-style:none;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.rail a{position:relative;display:block;width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);background:var(--bg)}
+.rail a[aria-current="true"]{border-color:var(--accent);background:var(--accent)}
+.rail a span{position:absolute;left:22px;top:50%;transform:translateY(-50%);white-space:nowrap;font-family:var(--font-hand);font-size:1.25rem;color:var(--muted);opacity:0;transition:opacity .2s}
+.rail a:hover span,.rail a:focus-visible span,.rail a[aria-current="true"] span{opacity:1}
+.rail a[aria-current="true"] span{color:var(--accent)}
+#railPkt{position:absolute;left:2px;top:0;width:8px;height:14px;border-radius:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);margin-top:-7px;pointer-events:none}
+
+/* sketches */
+.sketch{display:block;width:100%;height:auto;overflow:visible}
+.sketch .ink{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sketch .thin{stroke-width:1.3}
+.sketch .hl{stroke:var(--accent)}
+.sketch .fillac{fill:var(--accent);stroke:none}
+.sketch .dash{stroke-dasharray:3 8}
+.sketch text{fill:var(--ink)}
+.sketch text.h{font-family:var(--font-hand);font-size:24px;font-weight:700}
+.sketch text.m{font-family:var(--font-mono);font-size:11px;fill:var(--muted)}
+.sketch text.hl{fill:var(--accent);stroke:none}
+.rough{filter:url(#rough)}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.rotor{transform-box:fill-box;transform-origin:center;animation:spin .28s linear infinite alternate}
+@keyframes spin{to{transform:scaleX(.25)}}
+
+/* hero */
+.hero{padding-top:clamp(96px,13vw,150px);padding-bottom:clamp(40px,6vw,80px)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.greet{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+#greeting{font-family:var(--font-hand);font-size:clamp(1.7rem,3.4vw,2.3rem);font-weight:700;color:var(--accent);min-height:1.3em;text-align:left;line-height:1.2}
+.langs{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.langs button{font:500 .75rem var(--font-mono);color:var(--muted);background:none;border:0;padding:6px 11px;cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--accent);color:var(--dark)}
+.hero h1{font-size:clamp(2.7rem,8.2vw,6rem);font-weight:800;letter-spacing:-.035em;line-height:.93}
+.hero h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--accent)}
+.lede{font-size:clamp(1.05rem,1.7vw,1.25rem);max-width:56ch;margin-top:24px;color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 .9rem var(--font-mono);text-decoration:none;padding:11px 17px;border-radius:10px;border:1.5px solid var(--ink);color:var(--ink);background:none;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--dark)}
+.btn.solid:hover{color:var(--dark);filter:brightness(1.08)}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px;margin-top:clamp(36px,6vw,64px);border-top:1px solid var(--line)}
+.now div{padding:16px 0;border-bottom:1px solid var(--line)}
+.now dt{font-family:var(--font-mono);font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.now dd{margin:4px 0 0}
+dl{margin:0}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media (max-width:860px){.hero .grid{grid-template-columns:1fr}.hero .map{max-width:520px}}
+
+/* chapters */
+.chapter{padding-block:clamp(64px,10vw,128px);scroll-margin-top:40px}
+.chead{display:flex;align-items:flex-end;gap:clamp(14px,3vw,30px);flex-wrap:wrap;margin-bottom:clamp(30px,5vw,56px)}
+.num{font-family:var(--font-display);font-weight:800;font-size:clamp(5rem,15vw,11rem);line-height:.8;color:transparent;-webkit-text-stroke:2px var(--accent);letter-spacing:-.04em;will-change:transform}
+.chead h2{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:800;letter-spacing:-.03em}
+.chead .when{font-family:var(--font-mono);font-size:.85rem;color:var(--accent);margin-bottom:10px;display:block}
+.chead .note{font-family:var(--font-hand);font-size:clamp(1.35rem,2.4vw,1.7rem);color:var(--muted);margin-top:8px;display:block;line-height:1.15}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:start}
+.split.flip > :first-child{order:2}
+.sticky{position:sticky;top:84px}
+@media (max-width:860px){.split{grid-template-columns:1fr}.split.flip > :first-child{order:0}.sticky{position:static}}
+.prose{display:flex;flex-direction:column;gap:18px;max-width:62ch}
+.prose h3{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:600;letter-spacing:-.015em}
+.kicker{font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 24px;border-top:1px solid var(--line)}
+.facts li{padding:14px 0;border-bottom:1px solid var(--line)}
+.facts b{display:block;font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.15}
+.facts span{font-size:.9rem;color:var(--muted)}
+.tl{border-left:2px solid var(--line);display:flex;flex-direction:column;gap:20px;padding-left:22px}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-29px;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.tl time{font-family:var(--font-mono);font-size:.78rem;color:var(--accent);display:block;font-variant-numeric:tabular-nums}
+.tl b{font-weight:600}
+.tl p{color:var(--muted);font-size:.95rem}
+.bul{display:flex;flex-direction:column;gap:9px}
+.bul li{position:relative;padding-left:22px}
+.bul li::before{content:"";position:absolute;left:2px;top:.72em;width:10px;height:2px;background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips li{font-family:var(--font-mono);font-size:.78rem;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.panel{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--font-mono);font-size:.82rem}
+.feature{margin-top:clamp(48px,8vw,96px)}
+.role{display:flex;flex-direction:column;gap:12px}
+.role + .role{margin-top:14px;padding-top:26px;border-top:1px solid var(--line)}
+.role h3 small{display:block;font:400 .8rem var(--font-mono);color:var(--accent);margin-bottom:6px;letter-spacing:.02em}
+
+/* jenga */
+/* Blocks are small isometric boxes (top, left and right face), painted back to front.
+   Only the blocks take over touch (touch-action:none); the rest of the sketch still scrolls the page. */
+#jengaSvg{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#jenga .blk{cursor:grab;touch-action:none;transform-box:fill-box;transform-origin:center}
+#jenga .blk path{stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;fill:color-mix(in srgb,var(--accent) 17%,var(--bg))}
+#jenga .blk .jt{fill:color-mix(in srgb,var(--accent) 32%,var(--bg))}
+#jenga .blk .jr{fill:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+#jenga .blk.lock{cursor:not-allowed}
+@media (hover:hover){#jenga .blk:not(.lock):hover path{stroke:var(--accent)}}
+#jengaSvg:focus .blk.sel path{stroke:var(--accent);stroke-width:2.2;fill:color-mix(in srgb,var(--accent) 46%,var(--bg))}
+#jenga .blk.drag{cursor:grabbing}
+#jenga .blk.drag path{stroke:var(--accent);stroke-width:2.2}
+#jenga .blk.free path{fill:color-mix(in srgb,var(--accent) 60%,var(--bg))}
+/* --jl: lean of the tower, --js: how far it sways, --jz: zoom once it grows tall. All set by script. */
+#jengaBlocks{--jl:0deg;--js:0deg;--jz:1;transform-box:view-box;transform-origin:150px 293px;transform:rotate(var(--jl)) scale(var(--jz))}
+#jengaBlocks.sway{animation:jsway 2.6s ease-in-out infinite}
+@keyframes jsway{0%,100%{transform:rotate(calc(var(--jl) - var(--js))) scale(var(--jz))}50%{transform:rotate(calc(var(--jl) + var(--js))) scale(var(--jz))}}
+.jhud,.jbar,.jnote{max-width:400px;margin-inline:auto}
+.jhud{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:10px;color:var(--muted)}
+.jhud b{color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
+.jhud .jw{display:inline-flex;align-items:center;gap:8px}
+.jhud .meter{margin:0;width:72px}
+.jbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;min-height:44px}
+.jbar p{font-family:var(--font-hand);font-size:1.35rem;color:var(--muted);line-height:1.1}
+.jnote{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn.sm{padding:7px 12px;font-size:.78rem}
+
+/* firewall playground */
+.fw{position:relative;height:200px;border:1.5px dashed var(--line);border-radius:14px;overflow:hidden;cursor:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fw .zone{position:absolute;top:12px;font-family:var(--font-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.fw .zl{left:14px}.fw .zr{right:14px;color:var(--accent)}
+.fw .prize{position:absolute;right:9%;top:50%;transform:translateY(-50%);font-family:var(--font-hand);font-size:1.5rem;color:var(--ink);text-align:center;line-height:1.05}
+#fwWall{position:absolute;left:56%;top:0;bottom:0;width:46px;transition:opacity .4s,transform .5s}
+#fwWall svg{width:100%;height:100%;display:block}
+#fwWall path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+#fwWall.hit{animation:hit .3s}
+#fwWall.hit path{stroke:var(--accent)}
+#fwWall.open{opacity:.22;transform:translateY(-62%)}
+@keyframes hit{25%{transform:translateX(5px)}60%{transform:translateX(-3px)}}
+#fwDot{position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);opacity:0;pointer-events:none}
+.fw.on #fwDot{opacity:1}
+#fwLog{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin-top:10px;min-height:2.6em;overflow-wrap:anywhere}
+
+/* toolbox */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:clamp(20px,3vw,36px) clamp(24px,4vw,56px)}
+.tools h3{font-size:1.15rem;font-weight:600;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--accent)}
+.langbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:clamp(36px,5vw,56px)}
+.langbar li{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.langbar b{font-family:var(--font-display);font-size:1.3rem;display:block}
+.langbar .lvl{font-family:var(--font-mono);font-size:.78rem;color:var(--accent)}
+.meter{display:flex;gap:4px;margin-top:10px}
+.meter i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--accent)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(36px,5vw,56px)}
+
+/* next + contact */
+.big{font-family:var(--font-display);font-size:clamp(1.7rem,4.2vw,3rem);font-weight:600;letter-spacing:-.02em;line-height:1.12;max-width:24ch;text-wrap:balance}
+.contact{margin-top:clamp(40px,6vw,72px);display:flex;flex-direction:column;gap:18px}
+.mail{font-family:var(--font-display);font-size:clamp(1.25rem,4.4vw,2.6rem);font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere;text-decoration-thickness:3px}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;margin-top:40px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;align-items:center}
+footer p{font-size:.85rem;color:var(--muted)}
+.hint{font-family:var(--font-mono);font-size:.76rem}
+.hint kbd{font-family:inherit;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+.hint button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* terminal */
+#term{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));height:min(430px,62vh);z-index:60;background:rgba(10,11,18,.97);border:1.5px solid var(--accent);border-radius:12px;display:flex;flex-direction:column;font-family:var(--font-mono);font-size:.84rem;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#term header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.74rem}
+#term header button{font:inherit;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+#termOut{flex:1;overflow-y:auto;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#termOut .c{color:var(--accent)}
+#termOut .e{color:#ff9d8a}
+#termOut .h{color:var(--muted)}
+#termOut a{color:inherit;text-decoration-thickness:1px}
+#termOut a:hover{color:var(--accent)}
+#term form{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+#term label{color:var(--accent);white-space:nowrap}
+#termIn{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;caret-color:var(--accent)}
+#termTab{display:none;font:inherit;font-size:.74rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+@media (pointer:coarse){#termTab{display:block}#termIn{font-size:16px}}
+/* narrow screens: drop user@host and keep the end of a long path visible */
+@media (max-width:560px){#termPs .ph{display:none}#termPs{max-width:55%;overflow:hidden;text-overflow:ellipsis;direction:rtl}}
+
+/* detection overlay */
+#detectLayer{position:fixed;inset:0;z-index:50;pointer-events:none;transition:opacity .6s}
+.bbox{position:fixed;border:2px solid var(--accent);border-radius:2px;opacity:0;transform:scale(1.06);transition:opacity .15s,transform .2s}
+.bbox.on{opacity:1;transform:none}
+.bbox span{position:absolute;left:-2px;bottom:100%;background:var(--accent);color:var(--dark);font:500 11px var(--font-mono);padding:1px 6px;white-space:nowrap}
+#flyer{position:fixed;left:0;top:0;width:130px;color:var(--ink);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#flyer svg{display:block;width:100%;height:auto}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);z-index:70;background:var(--accent);color:var(--dark);font:500 .82rem var(--font-mono);padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .bob,.rotor,.pulse,#fwWall.hit,#jengaBlocks.sway{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="rough" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4"/>
+    </filter>
+    <symbol id="droneSym" viewBox="0 0 240 110">
+      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M85 60 q35 -22 70 0 q-35 22 -70 0 z"/>
+        <path d="M92 54 L38 38 M148 54 L202 38 M38 38 v-10 M202 38 v-10"/>
+        <path d="M4 26 a34 5 0 1 0 68 0 a34 5 0 1 0 -68 0 M168 26 a34 5 0 1 0 68 0 a34 5 0 1 0 -68 0"/>
+        <path d="M100 74 l-10 22 M140 74 l10 22 M82 96 h18 M140 96 h18"/>
+        <path d="M112 76 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#start" aria-label="Muthana Alhawamdeh, back to top">Muthana<span>.</span></a>
+    <nav aria-label="Chapters">
+      <a href="#amman" data-nav="1">Amman</a>
+      <a href="#koeln" data-nav="2">Köln</a>
+      <a href="#stuttgart" data-nav="3">Stuttgart</a>
+      <a class="opt" href="#toolbox" data-nav="4">Toolbox</a>
+      <a href="#next" data-nav="5">Next</a>
+    </nav>
+  </div>
+  <div id="bar" aria-hidden="true"></div>
+</header>
+
+<nav class="rail" aria-label="Journey progress">
+  <ol>
+    <li><a href="#start" data-rail="0" aria-label="Start"><span>Start</span></a></li>
+    <li><a href="#amman" data-rail="1" aria-label="Amman"><span>Amman</span></a></li>
+    <li><a href="#koeln" data-rail="2" aria-label="Köln"><span>Köln</span></a></li>
+    <li><a href="#stuttgart" data-rail="3" aria-label="Stuttgart"><span>Stuttgart</span></a></li>
+    <li><a href="#toolbox" data-rail="4" aria-label="Toolbox"><span>Toolbox</span></a></li>
+    <li><a href="#next" data-rail="5" aria-label="Next"><span>Next</span></a></li>
+  </ol>
+  <div id="railPkt" aria-hidden="true"></div>
+</nav>
+
+<main>
+<!-- ============================ START ============================ -->
+<section class="hero" id="start" data-stop>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="greet">
+          <p id="greeting" aria-live="polite">Hello, I'm Muthana.</p>
+          <div class="langs" role="group" aria-label="Greeting language">
+            <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" id="lang-de" data-lang="de" aria-pressed="false">DE</button>
+            <button type="button" id="lang-ar" data-lang="ar" aria-pressed="false" lang="ar">ع</button>
+          </div>
+        </div>
+        <h1 data-detect="engineer" data-conf="0.99">Muthana <em>Alhawamdeh</em></h1>
+        <p class="lede">Computer engineer from Jordan, based in Stuttgart. I build test automation for automotive Ethernet firewalls at ETAS (Bosch Group), and I built a vision system that detects and locates drones in real time.</p>
+        <div class="cta">
+          <a class="btn solid" href="#amman">Follow the journey ↓</a>
+          <a class="btn" href="https://github.com/Muthana03" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="#contact">Contact</a>
+        </div>
+      </div>
+      <div class="map" data-detect="route_map">
+        <svg class="sketch" id="routeSketch" data-auto viewBox="0 0 540 400" role="img" aria-label="Hand-drawn route from Amman to Köln and on to Stuttgart">
+          <defs><mask id="routeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="540" height="400">
+            <path class="d" id="routePath" data-s="0.12" data-w="0.7" d="M446 318 C 420 170, 290 96, 150 96 C 176 112, 190 140, 196 168" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          </mask></defs>
+          <g class="rough">
+            <path class="ink thin d" d="M250 296 q12 -10 24 0 t24 0 t24 0 t24 0"/>
+            <path class="ink thin d" d="M270 316 q12 -10 24 0 t24 0 t24 0"/>
+            <path class="ink d" d="M470 318 v-34 M486 318 v-34 M465 284 h26 M463 318 h30"/>
+            <path class="ink d" d="M98 96 l7 -34 l7 34 M114 96 l7 -34 l7 34 M94 96 h40"/>
+            <path class="ink d" d="M236 176 v-46 M229 138 h14 l-3 -8 h-8 z M236 130 v-14"/>
+            <path class="ink hl" d="M446 318 C 420 170, 290 96, 150 96 C 176 112, 190 140, 196 168" stroke-dasharray="2 9" stroke-width="3.2" mask="url(#routeMask)"/>
+            <path class="ink hl d" d="M439 318 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0"/>
+            <path class="ink hl d" d="M143 96 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0"/>
+            <path class="ink hl d" d="M189 168 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0"/>
+            <path class="ink thin dash f" d="M200 176 C 218 216, 262 240, 312 236 m-10 -8 l10 8 l-11 6"/>
+          </g>
+          <g id="plane" class="f"><path class="fillac" d="M-11 -6 L11 0 L-11 6 L-6 0 Z"/></g>
+          <g class="f">
+            <text class="m" x="64" y="24">50.94°N 6.96°E</text>
+            <text class="h" x="64" y="48">Köln, 2025</text>
+            <text class="h" x="44" y="210">Stuttgart, 2026</text>
+            <text class="m" x="44" y="228">48.78°N 9.18°E</text>
+            <text class="h" x="356" y="354">Amman, 2021</text>
+            <text class="m" x="356" y="372">31.95°N 35.93°E</text>
+            <text class="h hl" x="322" y="244">next, 2027</text>
+            <text class="m" x="262" y="342">Mediterranean</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <dl class="now">
+      <div><dt><span class="pulse" aria-hidden="true"></span>Now</dt><dd>Working Student at ETAS GmbH (Bosch Group), Stuttgart-Feuerbach</dd></div>
+      <div><dt>Degree</dt><dd>BEng Computer Engineering, German Jordanian University</dd></div>
+      <div><dt>Next</dt><dd>Master's studies from March 2027</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============================ 01 AMMAN ============================ -->
+<section class="chapter" id="amman" data-stop>
+  <div class="wrap">
+    <header class="chead" data-detect="chapter_01">
+      <div class="num" data-par aria-hidden="true">01</div>
+      <div><span class="when">2021 to 2025 · Jordan</span><h2>Amman</h2><span class="note">where the engineering started</span></div>
+    </header>
+    <div class="split">
+      <div class="prose">
+        <p>I studied Computer Engineering at the German Jordanian University (GJU) on a full scholarship from the Jordanian Ministry of Education. The programme is taught in English and includes a year in Germany. My focus areas were network security, secure systems and artificial intelligence.</p>
+        <ul class="facts">
+          <li><b>84.6 / 100</b><span>cumulative average, rated Excellent</span></li>
+          <li><b>Full scholarship</b><span>Jordanian Ministry of Education, 2021 to 2026</span></li>
+          <li><b>Feb 2027</b><span>degree awarded; all coursework completed</span></li>
+        </ul>
+      </div>
+      <ul class="tl" aria-label="Milestones in Jordan">
+        <li><time>Sep 2023</time><b>Practical Cryptological Programming in Java</b><p>20 h workshop by Trier University of Applied Sciences, held at GJU: AES, ChaCha20, cipher modes, hashing, key derivation, RSA, signatures.</p></li>
+        <li><time>2023 to present</time><b>Competitive programming coach</b><p>Coaching a university team in algorithms and data structures; 16th place at the Jordanian Collegiate Programming Contest (JCPC).</p></li>
+        <li><time>May 2024</time><b>2nd place, Problem-Solving Track, IT Hackathon Day 2024</b><p>Team of four, School of Electrical Engineering and IT, GJU.</p></li>
+        <li><time>Jun to Jul 2024</time><b>UAT Intern, ECM Unit, Bank of Jordan</b><p>User acceptance testing of the bank's new mobile application: test scenarios and cases from business requirements, execution, defect reports and UAT reports. Mihnati internship programme.</p></li>
+        <li><time>Jul to Oct 2024</time><b>Network Security Intern, ARTELCO</b><p>Configured and tested Cisco routers and switches (VLANs, routing, access control), monitored networks with Wireshark, and automated firewall configuration tasks.</p></li>
+        <li><time>May 2025</time><b>3rd place, Problem-Solving Track, SEEIT Hackathon 2025</b><p>Team of two, among 12 teams (35 students) in the university track. <a href="https://www.gju.edu.jo/news/gju-announces-winners-2025-seeit-hackathon-held-during-german-week-20482" target="_blank" rel="noopener">GJU news</a></p></li>
+      </ul>
+    </div>
+
+    <div class="split flip feature">
+      <div class="sticky" data-detect="drone">
+        <svg class="sketch" viewBox="0 0 520 380" role="img" aria-label="Sketch of a drone inside a detection box, watched by two cameras connected to a Raspberry Pi">
+          <g class="rough">
+            <g class="bob">
+              <path class="ink d" d="M225 120 q35 -22 70 0 q-35 22 -70 0 z"/>
+              <path class="ink d" d="M232 114 L178 98 M288 114 L342 98 M178 98 v-10 M342 98 v-10"/>
+              <path class="ink d rotor" d="M144 86 a34 5 0 1 0 68 0 a34 5 0 1 0 -68 0"/>
+              <path class="ink d rotor" d="M308 86 a34 5 0 1 0 68 0 a34 5 0 1 0 -68 0"/>
+              <path class="ink d" d="M240 134 l-10 22 M280 134 l10 22 M222 156 h18 M280 156 h18"/>
+              <path class="ink d" d="M252 136 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0"/>
+            </g>
+            <path class="ink hl d" d="M130 78 v-22 h22 M368 56 h22 v22 M390 156 v22 h-22 M152 178 h-22 v-22"/>
+            <path class="ink d" d="M70 318 h36 v22 h-36 z M106 324 l12 -6 v22 l-12 -6 M88 340 l-10 26 M88 340 l10 26 M88 340 v26"/>
+            <path class="ink d" d="M414 318 h36 v22 h-36 z M414 324 l-12 -6 v22 l12 -6 M432 340 l-10 26 M432 340 l10 26 M432 340 v26"/>
+            <path class="ink d" d="M226 296 h68 v40 h-68 z M236 306 h20 v12 h-20 z M266 308 h18 M266 316 h18 M266 324 h12"/>
+            <path class="ink thin d" d="M106 334 C 150 352, 190 332, 226 322 M414 334 C 370 352, 330 332, 294 322"/>
+            <path class="ink thin hl dash f" d="M120 318 L252 152 M400 318 L268 152"/>
+          </g>
+          <g class="f">
+            <rect class="fillac" x="129" y="30" width="146" height="22" rx="2"/>
+            <text x="137" y="46" style="font-family:var(--font-mono);font-size:13px;fill:var(--dark)">drone · tracking</text>
+            <text class="h" x="108" y="372">cam A</text>
+            <text class="h" x="352" y="372">cam B</text>
+            <text class="h" x="208" y="364">Raspberry Pi</text>
+            <text class="h hl" x="296" y="222">x, y, z</text>
+            <text class="h" x="300" y="290">IMU + GPS</text>
+          </g>
+        </svg>
+      </div>
+      <div class="prose">
+        <span class="kicker">Graduation project · Sep 2024 to present</span>
+        <h3>Visual Sentinel: real-time drone detection and localization</h3>
+        <p>Two synchronized cameras, an IMU and GPS on a Raspberry Pi find aerial targets and work out where they are. Funded by the King Abdullah II Fund for Development (KAFD) and field-tested with real drones at JODDB.</p>
+        <ul class="bul">
+          <li>Real-time detection and localization on embedded hardware at about 5 FPS.</li>
+          <li>Vision pipelines in Python and C++ with OpenCV, YOLO and RT-DETR, split into capture, inference and localization stages.</li>
+          <li>Timestamp-based synchronization of the sensor streams for stable triangulation.</li>
+          <li>A Blender-based simulator in Python renders synthetic multi-camera scenes with ground truth to measure localization error, with photoreal rendering on cloud GPUs.</li>
+          <li>Featured in a KAFD video with 300k+ views on Facebook and Instagram.</li>
+        </ul>
+        <div class="links">
+          <a href="https://muthana03.github.io/visual-sentinel/" target="_blank" rel="noopener">Project website with 3D figures</a>
+          <a href="https://fb.watch/EfZhYy-A9i/" target="_blank" rel="noopener">KAFD video</a>
+          <a href="https://kafd.jo/en/news.aspx?nid=429" target="_blank" rel="noopener">KAFD research funding</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 02 KÖLN ============================ -->
+<section class="chapter" id="koeln" data-stop>
+  <div class="wrap">
+    <header class="chead" data-detect="chapter_02">
+      <div class="num" data-par aria-hidden="true">02</div>
+      <div><span class="when">Sep 2025 to Aug 2026 · Germany</span><h2>Köln</h2><span class="note">an exchange year on the Rhine</span></div>
+    </header>
+    <div class="split">
+      <div class="prose">
+        <p>For my exchange year I moved to Germany and studied Computer Engineering at Technische Hochschule Köln (TH Köln).</p>
+        <ul class="chips" aria-label="Courses at TH Köln">
+          <li>Signal Processing</li><li>Operating and Distributed Systems</li><li>Web Engineering</li><li>Haptic Interfaces</li>
+        </ul>
+        <span class="kicker" style="margin-top:18px">Course project · Summer 2026 · team of 3</span>
+        <h3>Haptic Jenga: a VR game with force-feedback gloves</h3>
+        <p>Jenga in virtual reality, played with SenseGlove force-feedback gloves. It was our project for the Haptic Interfaces course.</p>
+        <ul class="bul">
+          <li>I built the glove interaction in Unity (C#).</li>
+          <li>We user-tested with 5 participants and refined the game based on their feedback.</li>
+        </ul>
+        <!-- stays hidden until JENGA_REPO is set in the script (search for JENGA_REPO) -->
+        <div class="links" id="jengaLinks" hidden><a id="jengaRepo" href="#koeln" target="_blank" rel="noopener">Source code on GitHub</a></div>
+      </div>
+      <div class="sticky" id="jenga" data-detect="jenga_tower">
+        <svg class="sketch" id="jengaSvg" viewBox="0 0 320 340" role="application" tabindex="0" aria-label="Jenga tower game. Drag a block out of the tower, or choose a block with the arrow keys and press Enter to pull it. Pulled blocks go back on top." aria-describedby="jengaStatus" style="max-width:400px;margin-inline:auto">
+          <g class="rough">
+            <path class="ink d" d="M40 322 h240"/>
+            <g id="jengaBlocks"></g>
+            <path class="ink thin hl d" d="M276 132 C 262 150, 250 158, 232 162 m9 -9 l-9 9 l12 3"/>
+          </g>
+          <text class="h hl f" x="232" y="122">pull one</text>
+        </svg>
+        <p class="jhud mono">
+          <span>pulled <b id="jengaScore">0</b></span>
+          <span>best <b id="jengaBest">0</b></span>
+          <span class="jw">wobble <span class="meter" id="jengaMeter" role="img" aria-label="wobble 0 of 6"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+        </p>
+        <div class="jbar">
+          <button class="btn sm" type="button" id="jengaPull">Pull a block</button>
+          <button class="btn sm" type="button" id="jengaReset" hidden>Rebuild tower</button>
+          <p id="jengaStatus" aria-live="polite"></p>
+        </div>
+        <p class="jnote" id="jengaNote">The original used SenseGlove force-feedback gloves. This one uses a phone's vibration motor, where the browser supports it.</p>
+        <p class="sr" id="jengaSel" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 03 STUTTGART ============================ -->
+<section class="chapter" id="stuttgart" data-stop>
+  <div class="wrap">
+    <header class="chead" data-detect="chapter_03">
+      <div class="num" data-par aria-hidden="true">03</div>
+      <div><span class="when">Apr 2026 to now · Germany</span><h2>Stuttgart</h2><span class="note">testing firewalls for cars at ETAS</span></div>
+    </header>
+    <div class="split">
+      <div>
+        <div class="role">
+          <h3><small>Nov 2026 to now · Stuttgart-Feuerbach</small>Working Student, ETAS GmbH (Bosch Group)</h3>
+          <ul class="bul">
+            <li>Continuing development of the firewall test framework (Xena XOA, Jenkins CI).</li>
+            <li>Researching how LLM-based AI agents can automate test creation, execution and result analysis for the framework.</li>
+          </ul>
+        </div>
+        <div class="role">
+          <h3><small>Apr to Oct 2026 · Stuttgart-Feuerbach</small>Intern, Embedded Systems Test Automation, ETAS GmbH (Bosch Group)</h3>
+          <ul class="bul">
+            <li>Built a Python test framework on the Xena XOA API to validate an automotive Ethernet firewall on embedded switch hardware.</li>
+            <li>Test cases are defined in YAML: rate and frame-size sweeps with per-stream latency and jitter, mixed traffic profiles, and replay of captured traffic.</li>
+            <li>Built a web UI for creating traffic-test configurations (port mapping).</li>
+            <li>Automated hardware flashing and test execution in Jenkins CI pipelines.</li>
+            <li>Debugged system behaviour with Lauterbach debuggers and Marvell switches, and reviewed firewall C code to trace security-relevant behaviour.</li>
+            <li>Wrote performance reports on firewall and system behaviour.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sticky" style="display:flex;flex-direction:column;gap:28px">
+        <div data-detect="traffic">
+          <svg class="sketch" viewBox="0 0 520 320" role="img" aria-label="Sketch of a measurement screen showing Ethernet frames as a square waveform, annotated with latency and jitter">
+            <g class="rough">
+              <path class="ink d" d="M30 30 h460 q12 0 12 12 v236 q0 12 -12 12 h-460 q-12 0 -12 -12 v-236 q0 -12 12 -12 z"/>
+              <path class="ink d" d="M50 54 h310 v200 h-310 z"/>
+              <path class="ink thin f" style="opacity:.3" d="M112 54 v200 M174 54 v200 M236 54 v200 M298 54 v200 M50 104 h310 M50 154 h310 M50 204 h310" stroke-dasharray="1 7"/>
+              <path class="ink hl d" data-w="0.5" stroke-width="2.8" d="M50 214 h22 v-78 h8 v78 h6 v-78 h14 v78 h6 v-78 h8 v78 h36 v-78 h10 v78 h5 v-78 h10 v78 h5 v-78 h22 v78 h44 v-78 h6 v78 h6 v-78 h6 v78 h6 v-78 h18 v78 h30 v-78 h12 v78 h20"/>
+              <path class="ink d" d="M394 92 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M412 92 l8 -11"/>
+              <path class="ink d" d="M440 92 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M458 92 l-11 -7"/>
+              <path class="ink d" d="M394 160 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M412 160 l0 -14"/>
+              <path class="ink d" d="M440 160 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M458 160 l12 6"/>
+              <path class="ink d" d="M394 212 h34 v16 h-34 z M442 212 h34 v16 h-34 z"/>
+              <path class="ink thin d" d="M116 122 v-12 h56 v12 M246 122 q3 -8 6 0 t6 0 t6 0"/>
+            </g>
+            <g class="f">
+              <text class="h" x="112" y="102">latency</text>
+              <text class="h" x="228" y="102">jitter</text>
+              <text class="m" x="58" y="246">per-stream · Ethernet frames</text>
+              <text class="m" x="394" y="258">XOA</text>
+            </g>
+          </svg>
+        </div>
+        <div data-detect="firewall">
+          <span class="kicker">Device under test · try to reach the protected zone</span>
+          <div class="fw" id="fw" style="margin-top:10px">
+            <span class="zone zl">untrusted side</span>
+            <span class="zone zr">protected zone</span>
+            <div class="prize" aria-hidden="true">nothing gets<br>in here</div>
+            <div id="fwWall" aria-hidden="true"><svg viewBox="0 0 46 200" preserveAspectRatio="none"><path id="fwBricks" d=""/></svg></div>
+            <div id="fwDot" aria-hidden="true"></div>
+          </div>
+          <p id="fwLog" aria-live="polite">firewall: default policy DROP. Move your cursor through the wall.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 04 TOOLBOX ============================ -->
+<section class="chapter" id="toolbox" data-stop>
+  <div class="wrap">
+    <header class="chead" data-detect="chapter_04">
+      <div class="num" data-par aria-hidden="true">04</div>
+      <div><span class="when">Collected along the way</span><h2>Toolbox</h2><span class="note">what I carry from city to city</span></div>
+    </header>
+    <div class="tools">
+      <div data-detect="skillset"><h3>Programming and tools</h3><ul class="chips"><li>C</li><li>C++</li><li>C#</li><li>Python</li><li>Java</li><li>SQL (MySQL)</li><li>MATLAB</li><li>Git</li><li>Jenkins CI/CD</li><li>Unity</li></ul></div>
+      <div><h3>Networking and security</h3><ul class="chips"><li>TCP/IP</li><li>VLANs</li><li>Cisco IOS</li><li>Xena XOA</li><li>Wireshark</li><li>Firewall test automation</li><li>Applied cryptography</li></ul></div>
+      <div><h3>Embedded and systems</h3><ul class="chips"><li>Linux</li><li>Raspberry Pi</li><li>Lauterbach</li><li>Marvell switches</li><li>IMU/GPS sensor fusion</li><li>Real-time pipelines</li></ul></div>
+      <div><h3>Computer vision</h3><ul class="chips"><li>OpenCV</li><li>YOLO</li><li>RT-DETR</li><li>Camera calibration</li><li>Triangulation</li><li>Blender simulation</li></ul></div>
+    </div>
+    <ul class="langbar" aria-label="Languages">
+      <li><b lang="ar">العربية</b><span class="lvl">Arabic · native</span><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></li>
+      <li><b>English</b><span class="lvl">C2 · English-taught degree</span><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></li>
+      <li><b lang="de">Deutsch</b><span class="lvl">German · B1 certificate</span><div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></li>
+    </ul>
+    <div class="two">
+      <div class="prose">
+        <span class="kicker">Scholarships and funding</span>
+        <ul class="bul">
+          <li><b>Full Scholarship, Jordanian Ministry of Education</b> (2021 to 2026): full funding for the BEng at GJU.</li>
+          <li><b>Research Funding, King Abdullah II Fund for Development</b> (2024 to 2025): competitive grant under KAFD's university research programme (RISP, with JODDB) for Visual Sentinel equipment.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <span class="kicker">Certificates and mentoring</span>
+        <ul class="bul">
+          <li>Harvard CS50: Introduction to Computer Science.</li>
+          <li>German B1 certificate.</li>
+          <li>June 2026: proposed the project idea for a team in the GJU3030 Graduation Project Competition and supervised the students remotely from Germany.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 05 NEXT ============================ -->
+<section class="chapter" id="next" data-stop>
+  <div class="wrap">
+    <header class="chead" data-detect="chapter_05">
+      <div class="num" data-par aria-hidden="true">05</div>
+      <div><span class="when">From March 2027</span><h2>What's next</h2><span class="note">the route keeps going</span></div>
+    </header>
+    <div class="split">
+      <div class="prose">
+        <p class="big">A master's degree, and systems that see, sense and test themselves.</p>
+        <p>My bachelor's degree is awarded in February 2027 and I start master's studies in March 2027. These are the topics I want to go deeper into:</p>
+        <ul class="bul">
+          <li>Computer vision for localization and tracking</li>
+          <li>Multi-sensor fusion</li>
+          <li>Autonomous and embedded systems</li>
+          <li>AI for testing and verification</li>
+        </ul>
+      </div>
+      <div>
+        <svg class="sketch" viewBox="0 0 420 240" role="img" aria-label="Sketch of a road running toward a rising sun">
+          <g class="rough">
+            <path class="ink d" d="M20 170 h380"/>
+            <path class="ink hl d" d="M150 170 a60 60 0 0 1 120 0"/>
+            <path class="ink hl d" d="M210 92 v-22 M150 112 l-16 -16 M270 112 l16 -16 M124 150 l-22 -8 M296 150 l22 -8"/>
+            <path class="ink d" d="M120 236 C 170 200, 196 184, 204 170 M300 236 C 250 200, 224 184, 216 170"/>
+            <path class="ink thin d" d="M210 232 v-14 M210 208 v-10 M210 190 v-7"/>
+            <path class="ink thin d" d="M40 170 l40 -46 l26 28 l22 -20 l30 38 M300 170 l26 -30 l20 18 l30 -40 l24 52"/>
+          </g>
+          <text class="h hl f" x="286" y="62">2027 →</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="contact" id="contact" data-detect="contact">
+      <span class="kicker">Say hello</span>
+      <a class="mail" href="mailto:m.alhawamdeh1@gju.edu.jo">m.alhawamdeh1@gju.edu.jo</a>
+      <div class="cta" style="margin-top:0">
+        <button class="btn solid" type="button" id="copyMail">Copy email address</button>
+        <a class="btn" href="https://github.com/Muthana03" target="_blank" rel="noopener">github.com/Muthana03</a>
+        <a class="btn" href="https://muthana03.github.io/visual-sentinel/" target="_blank" rel="noopener">Visual Sentinel site</a>
+      </div>
+      <p class="muted">Stuttgart, Germany · Arabic, English, German</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Muthana Alhawamdeh · Computer engineer · Stuttgart</p>
+    <p class="hint">A few things are hidden on this page. Press <kbd>`</kbd> or <button type="button" id="openTerm">open the terminal</button> (<kbd>Tab</kbd> completes, start with <kbd>ls</kbd>), and remember an old cheat code: <kbd>↑↑↓↓←→←→BA</kbd></p>
+  </div>
+</footer>
+
+<div id="detectLayer" aria-hidden="true" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="term" role="dialog" aria-label="Terminal" hidden>
+  <header><span id="termTitle">muthana@portfolio: ~</span><button type="button" id="termClose" aria-label="Close terminal">esc</button></header>
+  <div id="termOut" tabindex="0" role="log" aria-live="polite" aria-label="Terminal output"></div>
+  <form id="termForm" autocomplete="off">
+    <label for="termIn" id="termPs"><bdi><span class="ph">muthana@portfolio:</span><span id="termCwd">~</span>$</bdi></label>
+    <input id="termIn" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="go" aria-label="Terminal command. Tab completes.">
+    <button type="button" id="termTab" aria-label="Complete the command (Tab)">tab</button>
+  </form>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var root=document.documentElement;
+var clamp=function(v){return v<0?0:v>1?1:v;};
+var smooth=function(t){t=clamp(t);return t*t*(3-2*t);};
+var easeOut=function(t){return 1-Math.pow(1-t,3);};
+var rand=function(a,b){return a+Math.random()*(b-a);};
+var SVGNS='http://www.w3.org/2000/svg';
+
+/* ---------- toast ---------- */
+var toastEl=$('#toast'),toastT;
+function toast(msg,ms){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('on');},ms||3200);}
+
+/* ---------- Jenga: a small playable tower (built before sketches are measured) ----------
+   State: jL is the list of layers from the ground up. A layer is {o,b}: o=0 means its three
+   blocks run front-left to back-right (ends on the left face), o=1 the other way; b[i] is the
+   block element in slot i, or null once it has been pulled. Pulled blocks go back on top.
+   Stability (jState): for every layer, the blocks above it have a centre of mass. How far that
+   sits from the middle of what still supports it, how narrow that support is, and how much
+   weight rests on it add up to one wobble number. Each pull rolls against it (jTake). */
+var jSvg=$('#jengaSvg'),jg=$('#jengaBlocks'),jStatus=$('#jengaStatus'),jReset=$('#jengaReset'),jPullBtn=$('#jengaPull');
+var jScoreEl=$('#jengaScore'),jBestEl=$('#jengaBest'),jMeter=$('#jengaMeter'),jSelEl=$('#jengaSel'),jNote=$('#jengaNote');
+var J={ax:22,ay:9,hz:15,cx:150,gy:320,n:12,len:3*Math.sqrt(22*22+9*9),key:'ma-jenga-best'};
+var jL=[],jPulled=0,jBest=0,jRecord=false,jDown=false,jSel=null,jDrag=null,jGen=0,jZoom=1,jLeanDeg=0;
+try{jBest=Math.max(0,parseInt(localStorage.getItem(J.key),10)||0);}catch(e){}
+var jCanBuzz=!reduce&&typeof navigator.vibrate==='function';
+function jBuzz(p){if(jCanBuzz){try{navigator.vibrate(p);}catch(e){}}}
+if(jCanBuzz&&window.matchMedia('(pointer: coarse)').matches)jNote.textContent='The original used SenseGlove force-feedback gloves. This one uses your phone\'s vibration motor.';
+
+function jXY(x,y,z){return [J.cx+(x-y)*J.ax,J.gy+(x+y-6)*J.ay-z*J.hz];}
+function jMid(l,o,i){return o?jXY(1.5,i+.5,l+.5):jXY(i+.5,1.5,l+.5);}
+function jShape(el,l,o,i){
+  var e=.035,x0=o?0:i+e,x1=o?3:i+1-e,y0=o?i+e:0,y1=o?i+1-e:3,z0=l,z1=l+1;
+  var q=function(a){return 'M'+a.map(function(p){var c=jXY(p[0],p[1],p[2]);return c[0].toFixed(1)+' '+c[1].toFixed(1);}).join(' L')+' Z';};
+  el.children[0].setAttribute('d',q([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]));
+  el.children[1].setAttribute('d',q([[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]]));
+  el.children[2].setAttribute('d',q([[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[x1,y0,z0]]));
+  el.dataset.l=l;el.dataset.i=i;
+}
+function jMake(l,o,i){
+  var g=document.createElementNS(SVGNS,'g');g.setAttribute('class','blk');
+  ['jt','jl','jr'].forEach(function(c){var p=document.createElementNS(SVGNS,'path');p.setAttribute('class',c);g.appendChild(p);});
+  jShape(g,l,o,i);return g;
+}
+function jCount(l){var b=jL[l].b;return (b[0]?1:0)+(b[1]?1:0)+(b[2]?1:0);}
+/* as in the real game: only layers below the highest completed one may be touched */
+function jTopDone(){var n=jL.length;return jCount(n-1)===3?n-1:n-2;}
+function jCan(l){return !jDown&&l<jTopDone();}
+function jAnim(el,frames,opts){
+  if(!el.animate){return null;}
+  if(reduce){opts.duration=1;opts.delay=0;}
+  return el.animate(frames,opts);
+}
+function jState(){
+  var n=jL.length,tot=0,l,i,I=0,lean=0,worst=-1,worstV=0,empty=-1,above=0,sx=0,sy=0;
+  for(l=0;l<n;l++)tot+=jCount(l);
+  for(l=n-1;l>=0;l--){
+    var L=jL[l],b=L.b,c=jCount(l);
+    if(above){
+      if(!c)empty=l;
+      else{
+        var lo=b[0]?0:b[1]?1:2,hi=b[2]?3:b[1]?2:1,mid=(lo+hi)/2,half=(hi-lo)/2;
+        var off=(L.o?sy:sx)/above-mid,stress=Math.abs(off)/half;
+        var shape=c===3?0:c===2?(b[1]?.03:.02):(b[1]?.07:.45);
+        var load=.4+.6*above/tot,v=load*(shape+.1*Math.min(4,stress*stress));
+        I+=v;lean+=(L.o?-1:1)*off*load;
+        if(v>worstV){worstV=v;worst=l;}
+      }
+    }
+    for(i=0;i<3;i++)if(b[i]){above++;sx+=L.o?1.5:i+.5;sy+=L.o?i+.5:1.5;}
+  }
+  I+=.004*Math.max(0,n-J.n);
+  return {I:I,lean:lean,worst:worst,empty:empty};
+}
+function jRender(){
+  var top=jTopDone(),ref=jg.firstChild,st=jState(),n=jL.length;
+  jL.forEach(function(L,l){L.b.forEach(function(el){
+    if(!el)return;
+    el.classList.toggle('lock',jDown||l>=top);
+    if(el.dataset.fly)return;                 /* still sliding out: keep its place in the paint order */
+    if(el===ref)ref=ref.nextSibling;else jg.insertBefore(el,ref);
+  });});
+  var sway=st.I<.05?0:.12+1.5*clamp(st.I/.8),seg=st.I<.05?0:Math.max(1,Math.min(6,Math.round(st.I/.8*6)));
+  jZoom=Math.min(1,312/(n*J.hz+6*J.ay));
+  jLeanDeg=Math.max(-5,Math.min(5,st.lean*2.4));
+  jg.style.setProperty('--jl',jLeanDeg.toFixed(2)+'deg');
+  jg.style.setProperty('--js',sway.toFixed(2)+'deg');
+  jg.style.setProperty('--jz',jZoom.toFixed(3));
+  jg.classList.toggle('sway',!jDown&&sway>0);
+  jScoreEl.textContent=jPulled;jBestEl.textContent=jBest;
+  if(jDown)seg=6;
+  $$('i',jMeter).forEach(function(s,k){s.classList.toggle('on',k<seg);});
+  jMeter.setAttribute('aria-label',jDown?'tower down':'wobble '+seg+' of 6');
+  jReset.hidden=!(jDown||jPulled>0);jPullBtn.hidden=jDown;
+  return st;
+}
+function jBuild(){
+  jGen++;
+  while(jg.firstChild)jg.removeChild(jg.firstChild);
+  jL=[];
+  for(var l=0;l<J.n;l++){var o=l%2,b=[];for(var i=0;i<3;i++)b.push(jMake(l,o,i));jL.push({o:o,b:b});}
+  jPulled=0;jRecord=false;jDown=false;jSel=null;jDrag=null;
+  jRender();
+}
+function jRebuild(){jBuild();jStatus.textContent='Rebuilt. Go again.';}
+/* the other sketches draw themselves on scroll; the tower stacks itself, layer by layer, once */
+var jShown=false;
+function jReveal(p){
+  if(jShown)return;
+  var n=jL.length,done=p>=.8;
+  jL.forEach(function(L,l){L.b.forEach(function(el){if(el)el.style.opacity=done?'':clamp(p/.8*(n+1)-l).toFixed(2);});});
+  jShown=done;
+}
+
+/* selection (keyboard, and the block last touched) */
+function jCol(o,i){return o?2-i:i;}              /* slot -> position on screen, left to right */
+function jSelect(l,i,quiet){
+  var old=$('.blk.sel',jg);if(old)old.classList.remove('sel');
+  var el=jL[l]&&jL[l].b[i];
+  if(!el){jSel=null;return;}
+  jSel={l:l,i:i};el.classList.add('sel');
+  if(!quiet){var c=jCount(l);jSelEl.textContent='Layer '+(l+1)+' of '+jL.length+', '+['left','middle','right'][jCol(jL[l].o,i)]+' block, '+c+(c===1?' block':' blocks')+' left in this layer.';}
+}
+function jNear(l,col){
+  for(var d=0;d<3;d++)for(var s=-1;s<2;s+=2){var c=col+s*d;if(c>=0&&c<3&&jL[l].b[jCol(jL[l].o,c)])return jCol(jL[l].o,c);}
+  return -1;
+}
+function jMove(dl,dc){
+  var top=jTopDone();
+  if(jDown||top<1)return;
+  if(!jSel||jSel.l>=top||!jL[jSel.l].b[jSel.i]){var l0=jSel?Math.min(jSel.l,top-1):top-1;jSelect(l0,jNear(l0,1));return;}
+  var l=jSel.l,col=jCol(jL[l].o,jSel.i);
+  if(!dl&&!dc){jSelect(l,jSel.i);return;}
+  if(dl){
+    l=Math.max(0,Math.min(top-1,l+dl));
+    if(l!==jSel.l)jSelect(l,jNear(l,col));
+  }else{
+    for(var c=col+dc;c>=0&&c<3;c+=dc){var i=jCol(jL[l].o,c);if(jL[l].b[i]){jSelect(l,i);return;}}
+  }
+}
+
+/* pull a block: decide at once whether the tower survives, then animate. Returns 'ok', 'down' or false. */
+function jTake(el,yank,d0){
+  if(jDown||!el||el.dataset.fly)return false;
+  var l=+el.dataset.l,i=+el.dataset.i,L=jL[l];
+  if(!jCan(l)||L.b[i]!==el)return false;
+  L.b[i]=null;
+  var st=jState(),left=jCount(l),p;
+  if(st.empty>=0)p=1;
+  else{
+    p=Math.min(.9,Math.pow(clamp((st.I-.25)/.9),1.5));
+    /* only an edge block left under the rest: a real gamble, worse the more weight sits on it */
+    if(left===1&&!L.b[1])p=Math.max(p,Math.min(.95,.6+.04*(jL.length-1-l)));
+    if(p>0)p=Math.min(.97,p*(1+.5*clamp(yank||0)));
+  }
+  var fell=p>0&&Math.random()<p,gen=jGen,o=L.o,ux=(o?1:-1)*J.ax*3/J.len,uy=J.ay*3/J.len,far=J.len*1.15,ms=d0>J.len*.5?170:330;
+  d0=d0||0;
+  el.dataset.fly='1';el.classList.remove('sel');el.style.transform='';
+  var out=jAnim(el,[{transform:'translate('+(ux*d0).toFixed(1)+'px,'+(uy*d0).toFixed(1)+'px)',opacity:1},{transform:'translate('+(ux*far).toFixed(1)+'px,'+(uy*far).toFixed(1)+'px)',opacity:0}],{duration:ms,easing:'ease-in',fill:'forwards'});
+  if(!out)el.style.opacity=0;
+  if(fell){
+    jDown=true;
+    var hadFocus=document.activeElement===jPullBtn,wasBest=jRecord;
+    var at=st.empty>=0?st.empty:(left===1&&!L.b[1])?l:st.worst>=0?st.worst:l;
+    var dir=Math.abs(st.lean)>.04?(st.lean>0?1:-1):(Math.random()<.5?-1:1);
+    jStatus.textContent=(st.empty>=0?'That one was holding everything up.':'Tower down. In VR you feel it through the gloves.')+(wasBest?' New best: '+jBest+'.':'');
+    jSelEl.textContent='';
+    jRender();
+    if(hadFocus)jReset.focus();
+    jBuzz([70,50,180]);
+    var fall=function(){if(gen===jGen)jCollapse(at,dir);};
+    if(reduce)fall();else setTimeout(fall,170);
+    return 'down';
+  }
+  jPulled++;
+  if(jPulled>jBest){jBest=jPulled;jRecord=true;try{localStorage.setItem(J.key,String(jBest));}catch(e){}}
+  /* back on top: middle first, then the side that leans the tower back towards upright */
+  var n=jL.length,T=jL[n-1];
+  if(jCount(n-1)===3){T={o:1-T.o,b:[null,null,null]};jL.push(T);n++;}
+  var slot=!T.b[1]?1:(T.b[0]||T.b[2])?(T.b[0]?2:0):((T.o?-st.lean:st.lean)>0?0:2);
+  T.b[slot]=el;
+  var land=function(){
+    if(gen!==jGen)return;
+    if(out)out.cancel();
+    delete el.dataset.fly;el.style.opacity='';
+    jShape(el,n-1,T.o,slot);
+    jRender();
+    jAnim(el,[{transform:'translate(0,-26px)',opacity:0},{transform:'translate(0,0)',opacity:1}],{duration:240,easing:'ease-out'});
+  };
+  var now=jRender();
+  if(reduce||!out)land();else setTimeout(land,ms);
+  if(!reduce&&jg.animate){
+    var rz=function(a){return {transform:'rotate('+(jLeanDeg+a).toFixed(2)+'deg) scale('+jZoom.toFixed(3)+')'};};
+    jg.animate([rz(0),rz(-1.4),rz(1.1),rz(-.5),rz(0)],{duration:620,easing:'ease-in-out'});
+  }
+  jStatus.textContent=(yank>.5&&p>0)?'Easy. That was a yank.':now.I<.1?'Steady hands.':now.I<.25?'Still standing.':now.I<.45?'It is starting to lean.':'One more?';
+  if(jSel&&jSel.l===l&&jSel.i===i){var ni=jNear(l,jCol(o,i));if(ni>=0)jSelect(l,ni,true);else jSel=null;}
+  return 'ok';
+}
+/* the tower breaks at layer "at": everything from there up tips over, the stump below stays */
+function jCollapse(at,dir){
+  jL.forEach(function(L,l){L.b.forEach(function(el,i){
+    if(!el||el.dataset.fly)return;
+    var c=jMid(l,L.o,i),k=l-at,a;
+    if(k<0){a=jAnim(el,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+rand(-2.5,2.5).toFixed(1)+'px,0) rotate('+rand(-2.5,2.5).toFixed(1)+'deg)'}],{duration:260,easing:'ease-out',fill:'forwards'});}
+    else{
+      var h=Math.random(),tx=dir*(10+k*rand(5,13))+rand(-28,28),ty=J.gy-24-h*h*30-c[1],rot=rand(-26,26)+(Math.random()<.5?dir*180:0);   /* a heap of blocks lying more or less flat */
+      tx=Math.max(50-c[0],Math.min(262-c[0],tx));
+      a=jAnim(el,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+(tx*.5).toFixed(1)+'px,'+(ty*.22).toFixed(1)+'px) rotate('+(rot*.4).toFixed(1)+'deg)',offset:.45},{transform:'translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg)'}],{duration:540+k*30,delay:k*22,easing:'cubic-bezier(.4,0,.85,.5)',fill:'forwards'});
+    }
+    if(!a)el.style.opacity=.4;
+  });});
+}
+/* the button and "jenga pull": a random block, never a reckless one while a sensible one is left */
+function jRandom(){
+  if(jDown)return false;
+  var top=jTopDone(),safe=[],any=[];
+  jL.forEach(function(L,l){if(l>=top)return;var c=jCount(l);L.b.forEach(function(el,i){
+    if(!el||el.dataset.fly)return;
+    any.push(el);
+    if(c===3||(c===2&&L.b[1]&&i!==1))safe.push(el);
+  });});
+  var pool=safe.length?safe:any;
+  return pool.length?jTake(pool[Math.floor(Math.random()*pool.length)],0,0):false;
+}
+jBuild();
+
+/* dragging: the block only moves along its own length, towards the viewer */
+function jPt(e){
+  var m=jSvg.getScreenCTM();if(!m)return null;
+  var p=jSvg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  return p.matrixTransform(m.inverse());
+}
+function jDragMove(e){
+  var D=jDrag;if(!D||e.pointerId!==D.id)return;
+  var p=jPt(e);if(!p)return;
+  var d=Math.max(0,Math.min(J.len*1.04,((p.x-D.p0.x)*D.ux+(p.y-D.p0.y)*D.uy)/jZoom)),dt=e.timeStamp-D.t;
+  if(dt>=4){D.v=Math.max(D.v,(d-D.dt)/dt);D.t=e.timeStamp;D.dt=d;}
+  D.d=d;
+  D.el.style.transform='translate('+(D.ux*d).toFixed(1)+'px,'+(D.uy*d).toFixed(1)+'px)';
+  D.el.classList.toggle('free',d>=J.len*.55);
+  if(d>=J.len)jDragEnd(e);
+}
+function jDragEnd(e){
+  var D=jDrag;if(!D||e.pointerId!==D.id)return;
+  jDrag=null;
+  window.removeEventListener('pointermove',jDragMove);window.removeEventListener('pointerup',jDragEnd);window.removeEventListener('pointercancel',jDragEnd);
+  D.el.classList.remove('drag','free');
+  if(D.gen!==jGen)return;
+  if(e.type!=='pointercancel'&&D.d>=J.len*.55){jTake(D.el,(D.v-.9)/1.5,D.d);return;}
+  /* not far enough: it slides back in */
+  jAnim(D.el,[{transform:D.el.style.transform||'translate(0,0)'},{transform:'translate(0,0)'}],{duration:160,easing:'ease-out'});
+  D.el.style.transform='';
+  if(D.d<3&&e.type!=='pointercancel')jStatus.textContent='Drag it out of the tower, or press Enter.';
+  else jStatus.textContent='Back in. Pull it further to take it out.';
+}
+jg.addEventListener('pointerdown',function(e){
+  if(e.button)return;
+  var el=e.target.closest?e.target.closest('.blk'):null;
+  if(!el||jDown||jDrag||el.dataset.fly)return;
+  e.preventDefault();
+  try{jSvg.focus({preventScroll:true});}catch(x){}
+  var l=+el.dataset.l,i=+el.dataset.i,p=jPt(e);
+  if(!jCan(l)){
+    jStatus.textContent='Not the top layers. Take one from further down.';
+    jAnim(el,[{transform:'translate(0,0)'},{transform:'translate(0,-2px)'},{transform:'translate(0,0)'}],{duration:180});
+    return;
+  }
+  if(!p)return;
+  jSelect(l,i,true);
+  var ux=(jL[l].o?1:-1)*J.ax,uy=J.ay,n=Math.sqrt(ux*ux+uy*uy);
+  jDrag={el:el,id:e.pointerId,p0:p,ux:ux/n,uy:uy/n,d:0,dt:0,t:e.timeStamp,v:0,gen:jGen};
+  el.classList.add('drag');
+  jBuzz(12);
+  window.addEventListener('pointermove',jDragMove);window.addEventListener('pointerup',jDragEnd);window.addEventListener('pointercancel',jDragEnd);
+});
+/* belt and braces for browsers that ignore touch-action on SVG shapes */
+jSvg.addEventListener('touchmove',function(e){if(jDrag&&e.cancelable)e.preventDefault();},{passive:false});
+jSvg.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key,dl=k==='ArrowUp'?1:k==='ArrowDown'?-1:0,dc=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;
+  if(dl||dc){e.preventDefault();e.stopPropagation();jMove(dl,dc);return;}
+  if(k!=='Enter'&&k!==' '&&k!=='Spacebar')return;
+  e.preventDefault();e.stopPropagation();
+  if(jDown){jRebuild();return;}
+  if(!jSel||!jCan(jSel.l)||!jL[jSel.l].b[jSel.i]){jMove(0,0);return;}
+  if(jTake(jL[jSel.l].b[jSel.i],0,0)==='ok'&&jSel)jSelect(jSel.l,jSel.i);
+});
+jSvg.addEventListener('focus',function(){if(!jSel&&!jDown&&!jDrag)jMove(0,0);});
+jPullBtn.addEventListener('click',jRandom);
+jReset.addEventListener('click',function(){jRebuild();jPullBtn.focus();});
+
+/* ---------- firewall bricks ---------- */
+(function(){
+  var d='M1 0 V200 M45 0 V200',row=0;
+  for(var y=0;y<=200;y+=20){d+=' M1 '+y+' H45';if(y<200){d+=(row%2?' M23 '+y+' v20':' M12 '+y+' v20 M34 '+y+' v20');}row++;}
+  $('#fwBricks').setAttribute('d',d);
+})();
+
+/* ---------- palette per chapter ---------- */
+var PAL=[
+  {bg:[25,28,54],ac:[244,201,93]},    /* start: night indigo, lamp gold */
+  {bg:[58,31,27],ac:[243,170,96]},    /* Amman: sandstone at dusk */
+  {bg:[19,41,68],ac:[128,198,242]},   /* Köln: Rhine blue */
+  {bg:[11,45,50],ac:[98,222,198]},    /* Stuttgart: lab teal */
+  {bg:[36,33,50],ac:[236,222,150]},   /* Toolbox: graphite, chalk yellow */
+  {bg:[50,26,62],ac:[255,160,128]}    /* Next: plum before sunrise */
+];
+var stops=$$('[data-stop]'),tops=[],vh=window.innerHeight,docH=1,acRGB='244,201,93';
+function measure(){
+  vh=window.innerHeight;
+  tops=stops.map(function(s){return s.getBoundingClientRect().top+window.scrollY;});
+  docH=Math.max(1,document.documentElement.scrollHeight-vh);
+}
+function chapterPos(){
+  var y=window.scrollY+vh*.55,w=vh*.35,c=0;
+  for(var k=1;k<tops.length;k++)c+=smooth((y-(tops[k]-w))/(2*w));
+  return c;
+}
+var navLinks=$$('[data-nav]'),railLinks=$$('[data-rail]'),railPkt=$('#railPkt'),bar=$('#bar'),lastActive=-1;
+function applyPalette(c){
+  var i=Math.min(PAL.length-2,Math.floor(c)),f=c-i,a=PAL[i],b=PAL[i+1];
+  var mix=function(p,q){return [0,1,2].map(function(n){return Math.round(p[n]+(q[n]-p[n])*f);});};
+  var bg=mix(a.bg,b.bg),ac=mix(a.ac,b.ac);
+  acRGB=ac.join(',');
+  root.style.setProperty('--bg','rgb('+bg.join(',')+')');
+  root.style.setProperty('--accent','rgb('+acRGB+')');
+  var act=Math.round(c);
+  if(act!==lastActive){
+    lastActive=act;
+    navLinks.forEach(function(l){l.setAttribute('aria-current',String(+l.dataset.nav===act));});
+    railLinks.forEach(function(l){l.setAttribute('aria-current',String(+l.dataset.rail===act));});
+  }
+  railPkt.style.top=(c/(PAL.length-1)*100)+'%';
+}
+
+/* ---------- sketches that draw themselves ---------- */
+var plane=$('#plane'),routePath=$('#routePath');
+var sketches=reduce?[]:$$('svg.sketch').map(function(svg){
+  var els=[];
+  $$('.d',svg).forEach(function(el){
+    try{var L=el.getTotalLength();if(!L||!isFinite(L))return;
+      el.style.strokeDasharray=L+' '+L;el.style.strokeDashoffset=L;els.push({el:el,L:L,s:el.dataset.s,w:el.dataset.w});
+    }catch(e){}
+  });
+  var fades=$$('.f',svg);
+  fades.forEach(function(el){el.dataset.o=el.style.opacity||'1';el.style.opacity=0;});
+  return {svg:svg,els:els,fades:fades,p:-1,vis:false,auto:svg.hasAttribute('data-auto')};
+});
+function setP(s,p){
+  if(Math.abs(p-s.p)<.003)return;
+  s.p=p;
+  var n=s.els.length;
+  s.els.forEach(function(o,i){
+    var st=o.s!=null?+o.s:(i/n)*.7,w=o.w!=null?+o.w:.3;
+    o.el.style.strokeDashoffset=o.L*(1-easeOut(clamp((p-st)/w)));
+  });
+  if(s.svg===jSvg)jReveal(p);
+  var fo=clamp((p-.72)/.28);
+  s.fades.forEach(function(el){el.style.opacity=fo*parseFloat(el.dataset.o);});
+  if(s.auto&&plane&&routePath){
+    var q=easeOut(clamp((p-.12)/.7));
+    try{var L=routePath.getTotalLength(),a=routePath.getPointAtLength(L*q),b=routePath.getPointAtLength(Math.min(L,L*q+2));
+      var ang=q>=.999?70:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+      plane.setAttribute('transform','translate('+a.x.toFixed(1)+','+a.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');
+      plane.style.opacity=p>.1?1:0;
+    }catch(e){}
+  }
+}
+if(reduce&&plane){plane.setAttribute('transform','translate(196,168) rotate(70)');}
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(en){en.forEach(function(e){sketches.forEach(function(s){if(s.svg===e.target)s.vis=e.isIntersecting;});});schedule();},{rootMargin:'10% 0px'});
+  sketches.forEach(function(s){io.observe(s.svg);});
+}else{sketches.forEach(function(s){s.vis=true;});}
+/* hero sketch draws on load */
+(function(){
+  var hero=sketches.filter(function(s){return s.auto;})[0];
+  if(!hero)return;
+  var t0=null;
+  function step(t){if(t0===null)t0=t;var p=clamp((t-t0)/2000);setP(hero,p);if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+  /* if the tab is in the background rAF may not run: make sure it ends drawn */
+  setTimeout(function(){setP(hero,1);},3000);
+})();
+
+/* ---------- scroll frame ---------- */
+var pars=$$('[data-par]'),ticking=false;
+function schedule(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
+function frame(){
+  ticking=false;
+  var c=chapterPos();applyPalette(c);
+  var prog=clamp(window.scrollY/docH);
+  bar.style.transform='scaleX('+prog+')';
+  var atEnd=prog>.995;
+  sketches.forEach(function(s){
+    if(s.auto||!s.vis)return;
+    var r=s.svg.getBoundingClientRect();
+    setP(s,atEnd?1:clamp((vh*.94-r.top)/(vh*.6)));
+  });
+  if(!reduce)pars.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.bottom<-200||r.top>vh+200)return;
+    el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-.09).toFixed(1)+'px,0)';
+  });
+}
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',function(){measure();schedule();});
+if('ResizeObserver' in window){new ResizeObserver(function(){measure();schedule();}).observe(document.body);}
+measure();frame();
+
+/* ---------- background: packets on circuit traces ---------- */
+(function(){
+  var cv=$('#bg'),ctx=cv.getContext&&cv.getContext('2d');
+  if(!ctx)return;
+  var W=0,H=0,dpr=1,traces=[],off=null,lastY=window.scrollY,last=0,running=false;
+  function build(){
+    W=window.innerWidth;H=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    var g=36,n=Math.max(4,Math.min(11,Math.round(W/150)));traces=[];
+    for(var i=0;i<n;i++){
+      var x=Math.round((((i+.5)/n)*W+rand(-50,50))/g)*g,y=-g,pts=[[x,y]];
+      while(y<H+g){
+        y+=(2+Math.floor(Math.random()*5))*g;pts.push([x,y]);
+        if(y>=H+g)break;
+        var k=(1+Math.floor(Math.random()*2))*g*(Math.random()<.5?-1:1);
+        x+=k;y+=Math.abs(k);pts.push([x,y]);
+      }
+      var seg=[],L=0;
+      for(var j=1;j<pts.length;j++){var l=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);seg.push({a:pts[j-1],b:pts[j],l:l,s:L});L+=l;}
+      var pk=[],m=1+Math.floor(Math.random()*2);
+      for(var q=0;q<m;q++)pk.push({s:Math.random()*L,v:rand(28,95),len:rand(8,24)});
+      traces.push({pts:pts,seg:seg,L:L,pk:pk});
+    }
+    off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;
+    var o=off.getContext('2d');o.scale(dpr,dpr);o.lineWidth=1.2;o.lineJoin='round';
+    o.strokeStyle='rgba(244,239,228,.07)';o.fillStyle='rgba(244,239,228,.13)';
+    traces.forEach(function(t){
+      o.beginPath();t.pts.forEach(function(p,i){if(i)o.lineTo(p[0],p[1]);else o.moveTo(p[0],p[1]);});o.stroke();
+      t.pts.forEach(function(p,i){if(i&&i<t.pts.length-1&&i%2===0){o.beginPath();o.arc(p[0],p[1],2.6,0,6.3);o.fill();}});
+    });
+  }
+  function at(t,s){
+    for(var i=0;i<t.seg.length;i++){var g=t.seg[i];if(s<=g.s+g.l){var u=(s-g.s)/g.l;return [g.a[0]+(g.b[0]-g.a[0])*u,g.a[1]+(g.b[1]-g.a[1])*u];}}
+    return t.pts[t.pts.length-1];
+  }
+  function draw(){
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(off,0,0);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineWidth=2.6;ctx.strokeStyle='rgba('+acRGB+',.6)';
+    ctx.beginPath();
+    traces.forEach(function(t){t.pk.forEach(function(p){
+      var s=((p.s%t.L)+t.L)%t.L;if(s<p.len)return;
+      var h=at(t,s),b=at(t,s-p.len);ctx.moveTo(b[0],b[1]);ctx.lineTo(h[0],h[1]);
+    });});
+    ctx.stroke();
+  }
+  function loop(t){
+    if(document.hidden){running=false;return;}
+    var dt=Math.min(.05,(t-last)/1000||0);last=t;
+    var dy=window.scrollY-lastY;lastY=window.scrollY;
+    traces.forEach(function(tr){tr.pk.forEach(function(p){p.s+=p.v*dt+dy*.55;});});
+    draw();requestAnimationFrame(loop);
+  }
+  function start(){if(running||reduce)return;running=true;last=performance.now();lastY=window.scrollY;requestAnimationFrame(loop);}
+  build();draw();start();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)start();});
+  window.addEventListener('resize',function(){if(window.innerWidth!==W||Math.abs(window.innerHeight-H)>120){build();draw();}});
+  if(reduce)window.addEventListener('scroll',function(){requestAnimationFrame(draw);},{passive:true});
+})();
+
+/* ---------- greeting language ---------- */
+var GREET={en:{t:"Hello, I'm Muthana.",dir:'ltr'},de:{t:'Hallo, ich bin Muthana.',dir:'ltr'},ar:{t:'مرحباً، أنا مثنى.',dir:'rtl'}};
+var greetEl=$('#greeting'),greetT;
+function setLang(l,quiet){
+  var g=Object.prototype.hasOwnProperty.call(GREET,l)?GREET[l]:null;if(!g)return false;
+  $$('.langs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===l));});
+  greetEl.setAttribute('lang',l);greetEl.setAttribute('dir',g.dir);
+  clearInterval(greetT);
+  if(reduce||quiet){greetEl.textContent=g.t;}
+  else{var chars=Array.from(g.t),i=0;greetEl.textContent='';greetT=setInterval(function(){i++;greetEl.textContent=chars.slice(0,i).join('');if(i>=chars.length)clearInterval(greetT);},38);}
+  try{localStorage.setItem('ma-lang',l);}catch(e){}
+  return true;
+}
+$$('.langs button').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang);});});
+try{var sl=localStorage.getItem('ma-lang');if(sl&&sl!=='en')setLang(sl,true);}catch(e){}
+
+/* ---------- copy email ---------- */
+$('#copyMail').addEventListener('click',function(){
+  var m='m.alhawamdeh1@gju.edu.jo';
+  try{navigator.clipboard.writeText(m).then(function(){toast('Email address copied');},function(){toast(m);});}catch(e){toast(m);}
+});
+
+/* ---------- firewall that blocks the cursor ---------- */
+var fw=$('#fw'),fwDot=$('#fwDot'),fwWall=$('#fwWall'),fwLog=$('#fwLog'),fwAllowed=false,fwDrops=0,fwBlocked=false,fwPassed=false;
+function fwMove(e){
+  var r=fw.getBoundingClientRect(),x=e.clientX-r.left,y=Math.max(8,Math.min(r.height-8,e.clientY-r.top));
+  var wx=fwWall.offsetLeft-9;
+  fw.classList.add('on');
+  if(!fwAllowed&&x>wx){
+    x=wx;
+    if(!fwBlocked){
+      fwBlocked=true;fwDrops++;
+      fwWall.classList.remove('hit');void fwWall.offsetWidth;fwWall.classList.add('hit');
+      fwLog.textContent='DROP  frame '+fwDrops+'  cursor → protected zone  (no matching allow rule)'+(fwDrops>=3?'  ·  Rules are edited in the terminal. Press ` (or use the link in the footer) and type: allow cursor':'');
+    }
+  }else if(!fwAllowed&&x<wx-26){fwBlocked=false;}
+  else if(fwAllowed&&x>wx+60&&!fwPassed){fwPassed=true;fwLog.textContent='ACCEPT  cursor → protected zone  (rule added from the terminal). You are in.';}
+  fwDot.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+}
+fw.addEventListener('pointermove',fwMove);
+fw.addEventListener('pointerdown',fwMove);
+['pointerleave','pointercancel'].forEach(function(ev){fw.addEventListener(ev,function(){fw.classList.remove('on');fwBlocked=false;});});
+function fwSet(allow){
+  fwAllowed=allow;fwPassed=false;fwBlocked=false;
+  fwWall.classList.toggle('open',allow);
+  fwLog.textContent=allow?'firewall: rule added, ALLOW cursor → protected zone. The gate is up.':'firewall: rule removed. Default policy DROP.';
+}
+
+/* ---------- Konami code: detection flight ---------- */
+var layer=$('#detectLayer'),flying=false,flight=0;
+function detect(){
+  if(flying)return;flying=true;
+  var me=++flight;
+  layer.hidden=false;layer.style.opacity=1;layer.innerHTML='';
+  var W=window.innerWidth,Hh=window.innerHeight;
+  var targets=$$('[data-detect]').map(function(el){return {el:el,r:el.getBoundingClientRect()};})
+    .filter(function(o){return o.r.width>0&&o.r.bottom>70&&o.r.top<Hh-30;}).slice(0,10);
+  var dur=reduce?600:5200,margin=150;
+  targets.forEach(function(o){
+    var r=o.r,b=document.createElement('div'),l=document.createElement('span');
+    var top=Math.max(72,r.top-4),bottom=Math.min(Hh-6,r.bottom+4),left=Math.max(4,r.left-6),right=Math.min(W-4,r.right+6);
+    b.className='bbox';b.style.left=left+'px';b.style.top=top+'px';b.style.width=(right-left)+'px';b.style.height=(bottom-top)+'px';
+    l.textContent=o.el.dataset.detect+' '+(o.el.dataset.conf||rand(.81,.98).toFixed(2));
+    b.appendChild(l);layer.appendChild(b);
+    var cx=(left+right)/2;
+    setTimeout(function(){b.classList.add('on');},reduce?0:dur*((cx+margin)/(W+2*margin)));
+  });
+  var fl=document.createElement('div');fl.id='flyer';
+  fl.innerHTML='<svg viewBox="0 0 240 110" class="bob"><use href="#droneSym"/></svg>';
+  layer.appendChild(fl);
+  var y0=Math.max(80,Hh*.22),y1=Math.max(80,Hh*.38);
+  var done=function(){
+    if(me!==flight||!flying)return;
+    toast('Visual Sentinel: '+targets.length+' object'+(targets.length===1?'':'s')+' detected');
+    setTimeout(function(){if(me===flight)endDetect();},2600);
+  };
+  if(fl.animate&&!reduce){
+    var a=fl.animate([{transform:'translate(-'+margin+'px,'+y0+'px) rotate(4deg)'},{transform:'translate('+(W/2-65)+'px,'+y1+'px) rotate(-3deg)',offset:.5},{transform:'translate('+(W+20)+'px,'+y0+'px) rotate(4deg)'}],{duration:dur,easing:'linear',fill:'forwards'});
+    a.onfinish=done;
+  }else{fl.style.display='none';setTimeout(done,dur);}
+  window.addEventListener('scroll',function(){if(me===flight)endDetect();},{once:true,passive:true});
+}
+function endDetect(){
+  if(!flying||layer.style.opacity==='0')return;
+  layer.style.opacity=0;
+  setTimeout(function(){layer.hidden=true;layer.innerHTML='';flying=false;},650);
+}
+var KONAMI=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright','b','a'],kPos=0;
+
+/* ---------- terminal: a tiny shell over a virtual file system ---------- */
+/* Haptic Jenga repository. It is private for now, so this stays empty.
+   When the repo goes public, change this ONE line to:
+     var JENGA_REPO='https://github.com/Muthana03/haptic_jenga';
+   The link then appears in the Köln chapter, in ~/projects/haptic-jenga/links.txt,
+   in its README.md and behind "open haptic-jenga". */
+var JENGA_REPO='';
+
+var VS_SITE='https://muthana03.github.io/visual-sentinel/';
+var MAIL='m.alhawamdeh1@gju.edu.jo';
+var has=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};
+function tDir(kids,link){return {dir:true,kids:kids,link:link||''};}
+function tFile(lines,link){return {dir:false,lines:lines,link:link||''};}
+var jengaKids={'README.md':tFile(['Haptic Jenga: VR game with force-feedback gloves','Course project, Haptic Interfaces, TH Köln, team of 3.','Glove interaction built in Unity (C#) with SenseGlove gloves. User-tested with 5 participants.'].concat(JENGA_REPO?[JENGA_REPO]:[],['Tip: type "jenga".']),JENGA_REPO)};
+if(JENGA_REPO){
+  jengaKids['links.txt']=tFile(['repo: '+JENGA_REPO],JENGA_REPO);
+  var jLinks=$('#jengaLinks'),jRepo=$('#jengaRepo');
+  if(jLinks&&jRepo){jRepo.href=JENGA_REPO;jLinks.hidden=false;}
+}
+var FS=tDir({home:tDir({muthana:tDir({
+  projects:tDir({
+    'visual-sentinel':tDir({
+      'README.md':tFile(['Visual Sentinel: real-time drone detection and localization','Graduation project, funded by KAFD, field-tested with real drones at JODDB.','Two synchronized cameras + IMU + GPS on a Raspberry Pi, about 5 FPS.','Python and C++ with OpenCV, YOLO and RT-DETR. Blender-based simulator for ground truth.',VS_SITE],VS_SITE),
+      'links.txt':tFile(['website: '+VS_SITE,'video  : https://fb.watch/EfZhYy-A9i/','funding: https://kafd.jo/en/news.aspx?nid=429'],VS_SITE)
+    },VS_SITE),
+    'haptic-jenga':tDir(jengaKids,JENGA_REPO)
+  }),
+  experience:tDir({
+    'etas-working-student.txt':tFile(['Working Student, ETAS GmbH (Bosch Group), since Nov 2026','Firewall test framework (Xena XOA, Jenkins CI).','Research: LLM-based AI agents for test creation, execution and result analysis.']),
+    'etas-intern.txt':tFile(['Intern, Embedded Systems Test Automation, ETAS GmbH (Bosch Group), Apr to Oct 2026','Python test framework on the Xena XOA API for an automotive Ethernet firewall.','YAML test cases, web UI for port mapping, Jenkins flashing, Lauterbach and Marvell debugging, firewall C code review.']),
+    'artelco.txt':tFile(['Network Security Intern, ARTELCO, Amman, Jul to Oct 2024','Cisco routers and switches (VLANs, routing, access control), Wireshark, automated firewall configuration.']),
+    'bank-of-jordan.txt':tFile(['UAT Intern, ECM Unit, Bank of Jordan, Jun to Jul 2024','User acceptance testing of the new mobile application.'])
+  }),
+  'skills.txt':tFile(['languages : C, C++, C#, Python, Java, SQL, MATLAB','networking: TCP/IP, VLANs, Cisco IOS, Xena XOA, Wireshark','embedded  : Linux, Raspberry Pi, Lauterbach, Marvell switches','vision    : OpenCV, YOLO, RT-DETR, triangulation, Blender simulation','spoken    : Arabic (native), English (C2), German (B1)']),
+  'contact.txt':tFile(['email : '+MAIL,'github: https://github.com/Muthana03','city  : Stuttgart, Germany']),
+  '.konami':tFile(['↑ ↑ ↓ ↓ ← → ← → B A'])
+})})});
+var HOME=['home','muthana'],cwd=HOME.slice(),oldCwd=HOME.slice();
+var CHAPTERS=['start','amman','koeln','stuttgart','toolbox','next','contact'];
+var PLACES={start:'start',home:'start',top:'start',amman:'amman',gju:'amman',jordan:'amman',koeln:'koeln','köln':'koeln',cologne:'koeln',stuttgart:'stuttgart',etas:'stuttgart',toolbox:'toolbox',skills:'toolbox',next:'next',contact:'contact'};
+
+var term=$('#term'),tOut=$('#termOut'),tIn=$('#termIn'),tCwdEl=$('#termCwd'),tTitle=$('#termTitle'),tCloseBtn=$('#termClose'),tTabBtn=$('#termTab');
+var tHist=[],tHi=0,tDraft='',tBooted=false,tPrevFocus=null,tTab=null;
+
+function tPrint(text,cls){
+  var d=document.createElement('div'),re=/(https?:\/\/[^\s"]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g,last=0,m;
+  if(cls)d.className=cls;
+  text=String(text);
+  while((m=re.exec(text))){
+    if(m.index>last)d.appendChild(document.createTextNode(text.slice(last,m.index)));
+    var a=document.createElement('a');a.textContent=m[0];
+    if(/^https?:/.test(m[0])){a.href=m[0];a.target='_blank';a.rel='noopener';}else a.href='mailto:'+m[0];
+    d.appendChild(a);last=m.index+m[0].length;
+  }
+  if(last<text.length)d.appendChild(document.createTextNode(text.slice(last)));
+  tOut.appendChild(d);tOut.scrollTop=tOut.scrollHeight;
+}
+function tOutL(a){(Array.isArray(a)?a:[a]).forEach(function(x){tPrint(x);});}
+function tErr(t){tPrint(t,'e');}
+function tHint(t){tPrint(t,'h');}
+
+/* paths */
+function tNode(parts){var n=FS;for(var i=0;i<parts.length;i++)n=n.kids[parts[i]];return n;}
+function tKid(node,name){
+  if(has(node.kids,name))return name;
+  var l=name.toLowerCase(),ks=Object.keys(node.kids);
+  for(var i=0;i<ks.length;i++)if(ks[i].toLowerCase()===l)return ks[i];
+  return null;
+}
+function tResolve(path){
+  var parts,rest=path;
+  if(path==='~'||path.slice(0,2)==='~/'){parts=HOME.slice();rest=path.slice(1);}
+  else if(path.charAt(0)==='/')parts=[];
+  else parts=cwd.slice();
+  var segs=rest.split('/');
+  for(var i=0;i<segs.length;i++){
+    var s=segs[i];
+    if(!s||s==='.')continue;
+    if(s==='..'){parts.pop();continue;}
+    var n=tNode(parts);
+    if(!n.dir)return {err:'Not a directory'};
+    var k=tKid(n,s);
+    if(!k)return {err:'No such file or directory'};
+    parts.push(k);
+  }
+  var node=tNode(parts);
+  if(/\/$/.test(path)&&!node.dir)return {err:'Not a directory'};
+  return {node:node,parts:parts};
+}
+function tAbs(parts){return '/'+parts.join('/');}
+function tPath(parts){
+  var s=tAbs(parts),h=tAbs(HOME);
+  if(s===h)return '~';
+  if(s.indexOf(h+'/')===0)return '~'+s.slice(h.length);
+  return s;
+}
+function tPrompt(){return 'muthana@portfolio:'+tPath(cwd)+'$';}
+function tSync(){var p=tPath(cwd);tCwdEl.textContent=p;tTitle.textContent='muthana@portfolio: '+p;}
+function tNames(node,all){
+  return Object.keys(node.kids).filter(function(n){return all||n.charAt(0)!=='.';}).sort(function(a,b){
+    var da=node.kids[a].dir?0:1,db=node.kids[b].dir?0:1;
+    return da-db||(a.toLowerCase()<b.toLowerCase()?-1:1);
+  });
+}
+function tLong(name,n){
+  var s=String(n.dir?4096:n.lines.join('\n').length+1);
+  while(s.length<5)s=' '+s;
+  return (n.dir?'dr-xr-xr-x':'-r--r--r--')+'  muthana  '+s+'  '+name+(n.dir&&!/\/$/.test(name)?'/':'');
+}
+/* a name that exists somewhere else in the tree: point at it */
+function tFind(name){
+  var want=name.replace(/\/+$/,'').split('/').pop().toLowerCase(),hit=null;
+  if(!want||want==='.'||want==='..'||want==='~')return null;
+  (function walk(n,parts){
+    Object.keys(n.kids).forEach(function(k){
+      if(hit)return;
+      var p=parts.concat(k),kl=k.toLowerCase();
+      if(kl===want||kl.replace(/\.[a-z]+$/,'')===want){hit=p;return;}
+      if(n.kids[k].dir)walk(n.kids[k],p);
+    });
+  })(FS,[]);
+  return hit;
+}
+function tWhere(name){
+  var h=tFind(name);
+  if(h){var d=tNode(h).dir;tHint('hint: there is a '+tPath(h)+(d?'/':'')+'  (try "'+(d?'cd ':'cat ')+tPath(h)+'")');return true;}
+  return false;
+}
+function tCat(p,name){
+  var r=tResolve(p),shown=p.replace(/\/+$/,'')||'/';
+  if(r.err){tErr(name+': '+p+': '+r.err);tWhere(p);return false;}
+  if(r.node.dir){
+    tErr(name+': '+shown+': Is a directory');
+    var rd=tKid(r.node,'README.md');
+    tHint(rd?'hint: try "cat '+(shown==='/'?'':shown)+'/'+rd+'"':'hint: try "ls '+shown+'"');
+    return false;
+  }
+  tOutL(r.node.lines);return true;
+}
+function tLev(a,b){
+  var prev=[],i,j;
+  for(j=0;j<=b.length;j++)prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    var cur=[i];
+    for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+    prev=cur;
+  }
+  return prev[b.length];
+}
+
+/* commands: each returns true on success */
+var VISIBLE=['help','whoami','pwd','ls','cd','cat','open','tree','traceroute','ping','sudo','goto','lang','detect','jenga','allow','deny','history','echo','date','clear','exit'];
+var ALIAS={dir:'ls',ll:'ls',less:'cat',more:'cat',tracert:'traceroute',drone:'detect',konami:'detect',cls:'clear',quit:'exit',q:'exit',vi:'vim',nano:'vim',emacs:'vim',rmdir:'rm',mkdir:'rm',touch:'rm',mv:'rm',cp:'rm','?':'help',man:'help'};
+var ARGS={goto:CHAPTERS,jenga:['pull','rebuild','score'],lang:['en','de','ar'],ping:['etas','muthana'],allow:['cursor'],deny:['cursor']};
+var PATHCMD={cd:'dir',tree:'dir',ls:'any',cat:'any',open:'any'};
+var CMDS={
+  help:function(){tOutL([
+    'help                 this list',
+    'whoami               who is this',
+    'ls [-la] [path]      list a directory',
+    'cd [path]            change directory (cd .., cd ~, cd /, cd -)',
+    'pwd                  print the working directory',
+    'cat <file>           read a file',
+    'open <path>          open a project\'s link in a new tab',
+    'tree [path]          show the file tree',
+    'traceroute           the route so far',
+    'ping <host>          try: ping etas',
+    'goto <chapter>       '+CHAPTERS.join(' | '),
+    'lang <en|de|ar>      switch the greeting',
+    'detect               launch the drone',
+    'jenga                play the tower (also: jenga pull, jenga rebuild)',
+    'allow cursor         add a firewall rule (undo: deny cursor)',
+    'sudo hire muthana    worth a try',
+    'history, echo, date  the usual',
+    'clear, exit          clear the screen, close the terminal',
+    'keys: Tab completes · ↑ ↓ history · Ctrl+L clear · Ctrl+C cancel · Esc close'
+  ]);return true;},
+  whoami:function(){tOutL(['muthana alhawamdeh','computer engineer · Jordanian · based in Stuttgart','BEng Computer Engineering, German Jordanian University','working student at ETAS GmbH (Bosch Group)']);return true;},
+  pwd:function(){tPrint(tAbs(cwd)||'/');return true;},
+  ls:function(a,name){
+    var all=false,long=name==='ll',paths=[],ok=true,i,j;
+    for(i=0;i<a.length;i++){
+      if(a[i].charAt(0)==='-'&&a[i].length>1){
+        for(j=1;j<a[i].length;j++){
+          var f=a[i].charAt(j).toLowerCase();
+          if(f==='a')all=true;else if(f==='l')long=true;
+          else if('h1f'.indexOf(f)<0){tErr("ls: invalid option -- '"+a[i].charAt(j)+"'");tHint('hint: ls -l, ls -a and ls -la work here');return false;}
+        }
+      }else paths.push(a[i]);
+    }
+    if(!paths.length)paths=['.'];
+    paths.forEach(function(p){
+      var r=tResolve(p);
+      if(r.err){tErr("ls: cannot access '"+p+"': "+r.err);tWhere(p);ok=false;return;}
+      if(!r.node.dir){tPrint(long?tLong(p,r.node):p);return;}
+      if(paths.length>1)tPrint((p.replace(/\/+$/,'')||'/')+':');
+      var names=tNames(r.node,all);
+      if(long){
+        if(all){tPrint(tLong('.',r.node));tPrint(tLong('..',tNode(r.parts.slice(0,-1))));}
+        names.forEach(function(n){tPrint(tLong(n,r.node.kids[n]));});
+      }else{
+        var row=(all?['./','../']:[]).concat(names.map(function(n){return n+(r.node.kids[n].dir?'/':'');}));
+        if(row.length)tPrint(row.join('  '));
+      }
+    });
+    return ok;
+  },
+  cd:function(a){
+    if(a.length>1){tErr('cd: too many arguments');return false;}
+    var p=a[0],to;
+    if(!p)to=HOME.slice();
+    else if(p==='-'){to=oldCwd.slice();}
+    else{
+      var r=tResolve(p);
+      if(r.err||!r.node.dir){
+        tErr('cd: '+(r.err?'no such file or directory':'not a directory')+': '+p);
+        if(!r.err)tHint('hint: it is a file. Try "cat '+p+'".');
+        else if(!tWhere(p)&&has(PLACES,p.toLowerCase()))tHint('hint: chapters of the page are not directories. Try "goto '+p.toLowerCase()+'".');
+        return false;
+      }
+      to=r.parts;
+    }
+    oldCwd=cwd;cwd=to;tSync();
+    if(p==='-')tPrint(tPath(cwd));
+    return true;
+  },
+  cat:function(a,name){
+    if(!a.length){tErr(name+': missing file operand');tHint('usage: '+name+' <file>   (press Tab to complete a name)');return false;}
+    var ok=true;
+    a.forEach(function(p){if(!tCat(p,name))ok=false;});
+    return ok;
+  },
+  open:function(a){
+    if(a.length!==1){tErr('usage: open <path>   (try: open ~/projects/visual-sentinel)');return false;}
+    var p=a[0],r=tResolve(p);
+    if(r.err){tErr('open: '+p+': '+r.err);tWhere(p);return false;}
+    if(r.node.link){
+      tPrint('Opening '+r.node.link);
+      try{window.open(r.node.link,'_blank','noopener');}catch(e){}
+      tHint('(if no new tab appears, click the link above)');
+      return true;
+    }
+    if(r.node.dir){tHint('open: '+(p.replace(/\/+$/,'')||'/')+' has no link, listing it instead');return CMDS.ls([p],'ls');}
+    tOutL(r.node.lines);return true;
+  },
+  tree:function(a){
+    if(a.length>1){tErr('usage: tree [path]');return false;}
+    var p=a[0]||'.',r=tResolve(p),nd=0,nf=0;
+    if(r.err){tErr('tree: '+p+': '+r.err);tWhere(p);return false;}
+    tPrint(p.length>1?p.replace(/\/+$/,''):p);
+    if(r.node.dir)(function walk(n,pre){
+      var ks=tNames(n,false);
+      ks.forEach(function(k,i){
+        var lastK=i===ks.length-1,c=n.kids[k];
+        tPrint(pre+(lastK?'└── ':'├── ')+k+(c.dir?'/':''));
+        if(c.dir){nd++;walk(c,pre+(lastK?'    ':'│   '));}else nf++;
+      });
+    })(r.node,'');else nf=1;
+    tPrint(nd+' director'+(nd===1?'y':'ies')+', '+nf+' file'+(nf===1?'':'s'));
+    return true;
+  },
+  traceroute:function(){tOutL(['traceroute to future (unknown), 4 hops','1  amman      German Jordanian University   2021','2  koeln      TH Köln, exchange year        2025','3  stuttgart  ETAS GmbH (Bosch Group)       2026','4  * * *      master\'s studies              2027']);return true;},
+  ping:function(a){
+    var h=(a[0]||'').toLowerCase();
+    if(h==='etas'||h==='bosch')tOutL(['PING etas.stuttgart-feuerbach: 4 frames, YAML-defined','frame 1: reply, firewall says ALLOW','frame 2: reply, firewall says ALLOW','frame 3: reply, firewall says ALLOW','frame 4: reply, firewall says ALLOW','4 sent, 4 received, 0% loss. Jenkins is green.']);
+    else if(h==='muthana'||h==='me')tPrint('pong. Faster by email: '+MAIL);
+    else if(!h){tErr('ping: missing host');tHint('hint: try "ping etas"');return false;}
+    else{tPrint('PING '+a[0]+': DROP. No matching allow rule.');return false;}
+    return true;
+  },
+  sudo:function(a){
+    var s=a.join(' ').toLowerCase();
+    if(s==='hire muthana'||s==='hire muthana alhawamdeh'){tOutL(['[sudo] password for recruiter: ********','Permission granted.','Next step: write to '+MAIL]);toast('Access granted. Good choice.');return true;}
+    tErr('sudo: permission denied. This incident will be reported.');tHint('hint: "sudo hire muthana" works');return false;
+  },
+  hire:function(){tErr('hire: permission denied');tHint('hint: try "sudo hire muthana"');return false;},
+  detect:function(){tPrint('Launching Visual Sentinel...');tClose();setTimeout(detect,150);return true;},
+  jenga:function(a){
+    var s=(a[0]||'').toLowerCase(),score=function(){return 'pulled: '+jPulled+' · best: '+jBest;};
+    if(a.length>1||(s&&ARGS.jenga.indexOf(s)<0)){tErr('usage: jenga [pull | rebuild | score]');return false;}
+    if(s==='score'){tPrint(score());return true;}
+    if(s==='rebuild'){jRebuild();tPrint('Tower rebuilt. '+score());return true;}
+    if(s==='pull'){
+      var r=jRandom();
+      if(r==='ok'){tPrint('Pulled a block and put it back on top. '+score());return true;}
+      if(r==='down')tPrint('That one brought the tower down. '+score());
+      else tPrint('The tower is already down.');
+      tHint('hint: "jenga rebuild" stacks it again');
+      return false;
+    }
+    tPrint('Haptic Jenga, browser edition. '+score());
+    tHint('Drag a block out of the tower, or use the arrow keys and Enter.');
+    tClose();
+    $('#jenga').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+    try{jSvg.focus({preventScroll:true});}catch(e){}
+    return true;
+  },
+  allow:function(a,name){
+    if(a.length!==1||a[0].toLowerCase()!=='cursor'){tErr('usage: '+name+' cursor');return false;}
+    fwSet(name==='allow');
+    tPrint(name==='allow'?'Rule added: ALLOW cursor → protected zone. Go try the wall in the Stuttgart chapter: goto stuttgart':'Rule removed. Default policy DROP.');
+    return true;
+  },
+  lang:function(a){
+    var l=(a[0]||'').toLowerCase();
+    if(a.length===1&&setLang(l)){tPrint('Greeting set to '+l+'.');return true;}
+    tErr('usage: lang en | de | ar');return false;
+  },
+  goto:function(a){
+    var k=(a[0]||'').toLowerCase();
+    if(a.length===1&&has(PLACES,k)){
+      var el=document.getElementById(PLACES[k]);
+      tPrint('Going to '+PLACES[k]+'...');tClose();el.scrollIntoView({behavior:reduce?'auto':'smooth'});return true;
+    }
+    tErr(a.length?'goto: unknown chapter: '+a.join(' '):'goto: missing chapter');tHint('chapters: '+CHAPTERS.join(', '));return false;
+  },
+  history:function(){tHist.forEach(function(h,i){var n=String(i+1);while(n.length<3)n=' '+n;tPrint(n+'  '+h);});return true;},
+  echo:function(a,name,seg){tPrint(seg.replace(/^\S+\s?/,''));return true;},
+  date:function(){tPrint(new Date().toString());return true;},
+  clear:function(){tOut.textContent='';return true;},
+  exit:function(){tClose();return true;},
+  rm:function(a,name){tErr(name+': read-only file system. Nice try.');return false;},
+  vim:function(){tPrint('No editors here. The firewall dropped them.');return false;}
+};
+CMDS.deny=CMDS.allow;
+function tRun1(seg){
+  var toks=seg.split(' '),typed=toks[0],name=typed.toLowerCase(),key=has(ALIAS,name)?ALIAS[name]:name;
+  if(has(CMDS,key))return CMDS[key](toks.slice(1),name,seg)!==false;
+  var r=/[\/~.]/.test(typed)||has(tNode(cwd).kids,typed)?tResolve(typed):{err:1};
+  if(!r.err){
+    if(r.node.dir){tErr(typed+': is a directory');tHint('hint: try "cd '+typed+'"');}
+    else{tErr(typed+': permission denied');tHint('hint: it is a file, try "cat '+typed+'"');}
+    return false;
+  }
+  tErr('command not found: '+typed);
+  var best=null,bd=name.length>=5?3:2,srt=function(x){return x.split('').sort().join('');};
+  VISIBLE.forEach(function(c){var d=srt(c)===srt(name)?0:tLev(name,c);if(d<bd){bd=d;best=c;}});
+  tHint(best?'hint: did you mean "'+best+'"? Type "help" for all commands.':'hint: type "help" for all commands, or press Tab.');
+  return false;
+}
+function tExec(raw){
+  var line=raw.trim().replace(/\s+/g,' ');
+  tPrint(tPrompt()+' '+line,'c');
+  if(!line)return;
+  var parts=line.split(/\s*(&&|;)\s*/),ok=true;
+  for(var i=0;i<parts.length;i+=2){
+    if(i>0&&parts[i-1]==='&&'&&!ok)break;
+    if(parts[i])ok=tRun1(parts[i]);
+  }
+}
+
+/* Tab completion */
+function tCands(left){
+  var seg=left.split(/&&|;/).pop().replace(/^\s+/,''),toks=seg.split(/\s+/),word=toks[toks.length-1],wl=word.toLowerCase();
+  var pick=function(arr){return arr.filter(function(x){return x.indexOf(wl)===0;}).map(function(x){return {t:x,d:x,sp:true};});};
+  if(toks.length===1)return {word:word,list:pick(VISIBLE)};
+  var c=toks[0].toLowerCase(),n=toks.length-1;
+  if(has(ALIAS,c))c=ALIAS[c];
+  if(c==='sudo')return {word:word,list:n===1?pick(['hire']):(n===2&&toks[1].toLowerCase()==='hire'?pick(['muthana']):[])};
+  if(c==='help')return {word:word,list:[]};
+  if(has(ARGS,c))return {word:word,list:n===1?pick(ARGS[c]):[]};
+  if(!has(PATHCMD,c)||(c!=='cat'&&c!=='ls'&&n>1&&toks[1].charAt(0)!=='-'))return {word:word,list:[]};
+  if(word.charAt(0)==='-')return {word:word,list:[]};
+  if(word==='~'||word==='.'||word==='..')return {word:word,list:[{t:word+'/',d:word+'/',sp:false}]};
+  var cut=word.lastIndexOf('/')+1,dp=word.slice(0,cut),base=word.slice(cut).toLowerCase(),r=dp?tResolve(dp):{node:tNode(cwd)};
+  if(r.err||!r.node.dir)return {word:word,list:[]};
+  var list=tNames(r.node,base.charAt(0)==='.').filter(function(k){
+    return k.toLowerCase().indexOf(base)===0&&(PATHCMD[c]==='any'||r.node.kids[k].dir);
+  }).map(function(k){var d=r.node.kids[k].dir;return {t:dp+k+(d?'/':''),d:k+(d?'/':''),sp:!d};});
+  return {word:word,list:list};
+}
+function tComplete(){
+  var v=tIn.value,caret=tIn.selectionStart==null?v.length:tIn.selectionStart,left=v.slice(0,caret),right=v.slice(caret);
+  var c=tCands(left),L=c.list;
+  if(!L.length){tTab=null;return;}
+  var head=left.slice(0,left.length-c.word.length),rep;
+  if(L.length===1){rep=L[0].t+(L[0].sp&&right.charAt(0)!==' '?' ':'');tTab=null;}
+  else{
+    var first=L[0].t,n=first.length;
+    L.forEach(function(o){var i=0,m=Math.min(n,o.t.length);while(i<m&&o.t.charAt(i).toLowerCase()===first.charAt(i).toLowerCase())i++;n=i;});
+    rep=n>c.word.length?first.slice(0,n):c.word;
+    if(tTab===left){
+      /* second Tab on the same text: list the options */
+      tPrint(tPrompt()+' '+v,'c');
+      tPrint(L.map(function(o){return o.d;}).join('  '));
+      return;
+    }
+    tTab=head+rep;
+  }
+  tIn.value=head+rep+right;
+  var pos=(head+rep).length;
+  try{tIn.setSelectionRange(pos,pos);}catch(e){}
+}
+
+/* keep the terminal above an on-screen keyboard */
+function tFit(){
+  var vv=window.visualViewport;
+  if(!vv||term.hidden)return;
+  if(Math.abs(vv.scale-1)>.05){term.style.bottom='';term.style.maxHeight='';return;}
+  var kb=Math.max(0,window.innerHeight-(vv.offsetTop+vv.height));
+  term.style.bottom=(kb+14)+'px';
+  term.style.maxHeight=Math.max(160,vv.height-28)+'px';
+  tOut.scrollTop=tOut.scrollHeight;
+}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',tFit);window.visualViewport.addEventListener('scroll',tFit);}
+
+function tOpen(){
+  if(!term.hidden)return;
+  tPrevFocus=document.activeElement;term.hidden=false;tSync();
+  if(!tBooted){tBooted=true;tPrint('muthana-os 1.0 · type "help" to see commands, Tab to complete, "exit" to leave.','c');}
+  tFit();
+  try{tIn.focus({preventScroll:true});}catch(e){tIn.focus();}
+}
+function tClose(){
+  if(term.hidden)return;
+  term.hidden=true;
+  if(tPrevFocus&&tPrevFocus.focus)try{tPrevFocus.focus({preventScroll:true});}catch(e){}
+}
+$('#termForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=tIn.value;tIn.value='';tTab=null;tDraft='';
+  if(v.trim()&&tHist[tHist.length-1]!==v.trim())tHist.push(v.trim());
+  tHi=tHist.length;tExec(v);
+});
+tIn.addEventListener('keydown',function(e){
+  var k=(e.key||'').toLowerCase();
+  if(e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey){
+    if(k==='l'){e.preventDefault();tOut.textContent='';}
+    else if(k==='c'&&tIn.selectionStart===tIn.selectionEnd&&!String(window.getSelection?window.getSelection():'')){
+      e.preventDefault();tPrint(tPrompt()+' '+tIn.value+'^C','c');tIn.value='';tHi=tHist.length;tDraft='';tTab=null;
+    }
+    else if(k==='u'){e.preventDefault();tIn.value='';}
+    return;
+  }
+  if(e.altKey||e.metaKey)return;
+  if(e.key==='ArrowUp'){
+    if(tHi>0){if(tHi===tHist.length)tDraft=tIn.value;tHi--;tIn.value=tHist[tHi];}
+    e.preventDefault();
+  }else if(e.key==='ArrowDown'){
+    if(tHi<tHist.length-1){tHi++;tIn.value=tHist[tHi];}
+    else if(tHi===tHist.length-1){tHi=tHist.length;tIn.value=tDraft;}
+    e.preventDefault();
+  }
+});
+/* Tab never leaves the open terminal: it completes in the input, and cycles the three controls elsewhere */
+term.addEventListener('keydown',function(e){
+  if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
+  if(e.target===tIn&&!e.shiftKey){tComplete();return;}
+  var order=[tCloseBtn,tOut,tIn],i=order.indexOf(e.target);
+  if(i<0)i=2;
+  order[(i+(e.shiftKey?2:1))%3].focus();
+});
+tTabBtn.addEventListener('pointerdown',function(e){e.preventDefault();});
+tTabBtn.addEventListener('click',function(){tIn.focus();tComplete();});
+tOut.addEventListener('click',function(e){
+  if(e.target.tagName==='A'||String(window.getSelection?window.getSelection():''))return;
+  tIn.focus();
+});
+tCloseBtn.addEventListener('click',tClose);
+$('#openTerm').addEventListener('click',tOpen);
+
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var inTerm=e.target===tIn,typing=!inTerm&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'');
+  if(e.key==='Escape'&&!term.hidden){tClose();return;}
+  /* ` toggles the terminal; ~ opens it too, but inside the prompt it has to stay typeable (cd ~) */
+  if(!typing&&(e.key==='`'||e.key==='~'||e.code==='Backquote')&&!(inTerm&&e.key==='~')){e.preventDefault();if(term.hidden)tOpen();else tClose();return;}
+  if(inTerm||typing||!term.hidden)return;
+  var k=(e.key||'').toLowerCase();
+  if(k===KONAMI[kPos]){kPos++;if(kPos===KONAMI.length){kPos=0;detect();}}
+  else if(!(k==='arrowup'&&kPos===2)){kPos=(k===KONAMI[0])?1:0;}
+});
+
+/* ---------- for the curious ---------- */
+try{
+  console.log('%cMuthana Alhawamdeh','font:800 22px system-ui;color:#f4c95d');
+  console.log('%c   ___         ___\n  (___)--[o]--(___)\n         / \\\n  drone 0.97 detected in your console','font-family:monospace;color:#62dec6');
+  console.log('%cYou opened the dev tools, so you will like these:\n  1. Press ` for a terminal with a small file system. Try: help, ls, cd projects, tree, traceroute, sudo hire muthana (Tab completes)\n  2. ↑ ↑ ↓ ↓ ← → ← → B A launches the drone\n  3. The Jenga tower in Köln is playable: drag a block out (or type: jenga)\n  4. The firewall in Stuttgart blocks your cursor until you run: allow cursor\nSay hello: m.alhawamdeh1@gju.edu.jo','font-family:monospace;color:#cbc5b9');
+}catch(e){}
+})();
+</script>
+</body>
+</html>
